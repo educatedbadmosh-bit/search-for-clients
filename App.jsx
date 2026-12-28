@@ -22,6 +22,8 @@ export default function App() {
   const [authMode,setAuthMode] = useState('login');
   const [email,setEmail] = useState('');
   const [password,setPassword] = useState('');
+  const [pendingEmailVerification,setPendingEmailVerification] = useState(false);
+  const [emailOtp,setEmailOtp] = useState('');
   const [newPassword,setNewPassword] = useState('');
   const [confirmPassword,setConfirmPassword] = useState('');
   const [accepted,setAccepted] = useState(false);
@@ -142,22 +144,43 @@ export default function App() {
     e.preventDefault(); setNotice('');
     if (!accepted) return setNotice('Please accept the Terms & Conditions to continue.');
     if (!isConfigured) return setNotice('Connect your Supabase project first. Add the two environment values from .env.example.');
-    setBusy(true);
-    const result = authMode === 'signup'
-      ? await supabase.auth.signUp({email:email.trim(),password})
-      : await supabase.auth.signInWithPassword({email:email.trim(),password});
-    setBusy(false);
-    if (result.error) return setNotice(result.error.message);
-    if (!result.data.session) {
-      setNotice('Account was created, but Supabase is still requiring email confirmation. Disable Confirm email in Supabase Authentication settings, then try again.');
+    if (authMode === 'signup') {
+      if (password.length < 6) return setNotice('Use a password with at least 6 characters.');
+      setBusy(true);
+      const {data,error} = await supabase.auth.signUp({email:email.trim(),password});
+      setBusy(false);
+      if (error) return setNotice(error.message);
+      if (data.session) {
+        await supabase.auth.signOut({scope:'local'});
+        return setNotice('Email verification is not enabled in Supabase yet. Turn on Confirm email before allowing new sign-ups.');
+      }
+      setPendingEmailVerification(true);
+      setEmailOtp('');
+      setNotice('A 6-digit verification code has been sent to ' + email.trim() + '. Enter it below to activate your account.');
       return;
     }
-    setSession(result.data.session);
+
+    setBusy(true);
+    const {data,error} = await supabase.auth.signInWithPassword({email:email.trim(),password});
+    if (error) {
+      if (/email not confirmed/i.test(error.message)) {
+        const resend = await supabase.auth.resend({type:'signup',email:email.trim()});
+        setBusy(false);
+        if (resend.error) return setNotice(resend.error.message);
+        setPendingEmailVerification(true);
+        setEmailOtp('');
+        return setNotice('Your email is not verified yet. We sent a new 6-digit code to ' + email.trim() + '.');
+      }
+      setBusy(false);
+      return setNotice(error.message);
+    }
+    setBusy(false);
+    setSession(data.session);
     setNotice('');
-    if (result.data.session.user?.email?.toLowerCase() === ADMIN_EMAIL) {
+    if (data.session.user?.email?.toLowerCase() === ADMIN_EMAIL) {
       setPage('admin');
     } else {
-      const {data:profile} = await supabase.from('member_profiles').select('*').eq('user_id',result.data.session.user.id).maybeSingle();
+      const {data:profile} = await supabase.from('member_profiles').select('*').eq('user_id',data.session.user.id).maybeSingle();
       setMemberProfile(profile || null);
       const knownSoftware = ['Adobe Premiere Pro','Adobe After Effects','DaVinci Resolve','Final Cut Pro','CapCut','Filmora','Adobe Photoshop','Adobe Illustrator','Canva','Blender','VN Editor','Alight Motion'];
       const savedSoftware = profile?.software?.[0] || '';
@@ -171,6 +194,29 @@ export default function App() {
       });
       setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
     }
+  }
+
+  async function verifyEmailOtp(e) {
+    e.preventDefault(); setNotice('');
+    if (!/^\\d{6}$/.test(emailOtp.trim())) return setNotice('Enter the 6-digit code sent to your email.');
+    if (!isConfigured) return setNotice('Email verification is unavailable until Supabase is connected.');
+    setBusy(true);
+    const {data,error} = await supabase.auth.verifyOtp({email:email.trim(),token:emailOtp.trim(),type:'signup'});
+    setBusy(false);
+    if (error) return setNotice(error.message);
+    setPendingEmailVerification(false);
+    setEmailOtp('');
+    setSession(data.session);
+    setNotice('');
+    setPage(data.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
+  }
+
+  async function resendEmailOtp() {
+    if (!email.trim()) return setNotice('Enter your email address first.');
+    setBusy(true); setNotice('');
+    const {error} = await supabase.auth.resend({type:'signup',email:email.trim()});
+    setBusy(false);
+    setNotice(error ? error.message : 'A new verification code has been sent. Check your inbox and spam folder.');
   }
 
   async function sendPasswordReset() {
@@ -307,7 +353,7 @@ export default function App() {
     {signingOut&&<div className="signout-transition" role="status" aria-label="Signing out"><div className="signout-orbit"><span/><span/><span/></div><b>Signing out</b></div>}
     {!user ? <>
       <header className="topbar"><nav><a href="#faq">FAQ</a><button className="nav-login" onClick={()=>{setAuthMode('login');setPage('auth')}}>Login <ArrowUpRight size={15}/></button></nav><button className="mobile-menu" onClick={()=>setPage('auth')}><Menu/></button></header>
-      {page === 'reset-password' ? <main className="auth-wrap"><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> ACCOUNT SECURITY</div><h1>Set a new password</h1><p className="muted">Choose a new password for your Search for Clients account.</p><form className="form-stack" onSubmit={saveNewPassword}><label>New password<input type="password" minLength="8" required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters"/></label><label>Confirm new password<input type="password" minLength="8" required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter the password again"/></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Updating…':'Update password'} <ArrowUpRight size={16}/></button></form></section></main> : page === 'terms' ? <TermsPage onBack={()=>setPage(termsReturnPage)}/> : page === 'auth' ? <main className="auth-wrap"><div className="auth-decoration"></div><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> YOUR NEXT OPPORTUNITY STARTS HERE</div><h1>{authMode==='login'?'Welcome back':'Create your account'}</h1><p className="muted">Sign in to continue to Search for Clients.</p><form onSubmit={authenticate} className="form-stack"><label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>{authMode==='login'&&<button type="button" className="forgot-link" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}<label className="check-row"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I agree to the <a href="#terms" onClick={e=>{e.preventDefault();setNotice('');setTermsReturnPage('auth');setPage('terms')}}>Terms & Conditions</a>.</span></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Please wait…':authMode==='login'?'Login':'Create account'} <ArrowUpRight size={17}/></button></form><p className="auth-switch">{authMode==='login'?"Don't have an account?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setNotice('')}}>{authMode==='login'?'Sign up':'Login'}</button></p><button className="back-link" onClick={()=>setPage('home')}>← Back to home</button></section></main> :
+      {page === 'reset-password' ? <main className="auth-wrap"><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> ACCOUNT SECURITY</div><h1>Set a new password</h1><p className="muted">Choose a new password for your Search for Clients account.</p><form className="form-stack" onSubmit={saveNewPassword}><label>New password<input type="password" minLength="8" required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters"/></label><label>Confirm new password<input type="password" minLength="8" required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter the password again"/></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Updating…':'Update password'} <ArrowUpRight size={16}/></button></form></section></main> : page === 'terms' ? <TermsPage onBack={()=>setPage(termsReturnPage)}/> : page === 'auth' ? <main className="auth-wrap"><div className="auth-decoration"></div><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> YOUR NEXT OPPORTUNITY STARTS HERE</div><h1>{authMode==='login'?'Welcome back':'Create your account'}</h1><p className="muted">Sign in to continue to Search for Clients.</p><form onSubmit={pendingEmailVerification?verifyEmailOtp:authenticate} className="form-stack"><label>Email address<input type="email" required value={email} readOnly={pendingEmailVerification} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>{!pendingEmailVerification&&<><label>Password<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>{authMode==='login'&&<button type="button" className="forgot-link" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}<label className="check-row"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I agree to the <a href="#terms" onClick={e=>{e.preventDefault();setNotice('');setTermsReturnPage('auth');setPage('terms')}}>Terms & Conditions</a>.</span></label></>}{pendingEmailVerification&&<><label className="otp-field">Enter 6-digit email OTP<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" required value={emailOtp} onChange={e=>setEmailOtp(e.target.value.replace(/\\D/g,'').slice(0,6))} placeholder="000000"/></label><div className="otp-actions"><button type="button" className="forgot-link" onClick={resendEmailOtp} disabled={busy}>Resend code</button><button type="button" className="forgot-link" onClick={()=>{setPendingEmailVerification(false);setEmailOtp('');setNotice('')}} disabled={busy}>Change email</button></div></>}<Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Please wait…':pendingEmailVerification?'Verify email & continue':authMode==='login'?'Login':'Create account'} <ArrowUpRight size={17}/></button></form>{!pendingEmailVerification&&<p className="auth-switch">{authMode==='login'?"Don't have an account?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setNotice('')}}>{authMode==='login'?'Sign up':'Login'}</button></p>}<button className="back-link" onClick={()=>setPage('home')}>← Back to home</button></section></main> :
       <><main className="hero"><div className="hero-glow glow-a"></div><div className="hero-glow glow-b"></div><div className="hero-content"><div className="eyebrow"><span className="eyebrow-dot"></span> A BETTER WAY TO FIND CLIENTS</div><h1 className="hero-title">Search for<br/><span>Clients.</span></h1><p className="hero-copy hero-promise">0% Commission. No Middleman.</p><div className="hero-actions"><button className="btn btn-primary" onClick={()=>{setAuthMode('signup');setPage('auth')}}>Get Started <ArrowUpRight size={18}/></button><a className="btn btn-secondary" href="mailto:educatedbadmosh@gmail.com">Contact Us <MessageCircle size={17}/></a></div><div className="hero-trust"><span><ShieldCheck size={16}/> Admin-reviewed listings</span><span><Sparkles size={16}/> Built for editors</span></div></div><div className="hero-art hero-image-art"><img className="hero-dashboard-image" src="/hero-dashboard.svg" alt="A client opportunity shown as accepted in the Search for Clients dashboard"/><div className="hero-image-caption"><span className="live-dot"/> CLIENT OPPORTUNITY · ACCEPTED</div></div></main><section className="feature-strip"><div><span className="feature-icon"><Search/></span><b>Find opportunities</b><small>Relevant client briefs in one place.</small></div><div><span className="feature-icon"><ShieldCheck/></span><b>Report suspicious posts</b><small>Help keep the community informed.</small></div><div><span className="feature-icon"><Users/></span><b>Built for editors</b><small>Spend more time doing your best work.</small></div></section><section className="faq-section" id="faq"><div className="section-heading"><div className="eyebrow">GOOD TO KNOW</div><h2>Frequently asked questions.</h2></div><div className="faq-list">{faqs.map(([q,a],i)=><div className="faq-item" key={q}><button onClick={()=>setFaqOpen(faqOpen===i?-1:i)}><span>{q}</span><span className="faq-plus">{faqOpen===i?'−':'+'}</span></button>{faqOpen===i&&<p>{a}</p>}</div>)}</div></section><footer className="footer"><span>© {new Date().getFullYear()} Search for Clients. All rights reserved.</span><a href="#terms" onClick={e=>{e.preventDefault();setTermsReturnPage('home');setPage('terms')}}>Terms & Conditions</a><a href="mailto:educatedbadmosh@gmail.com">Contact support <ArrowUpRight size={14}/></a></footer></>}
     </> : <div className="dashboard-layout"><aside className="sidebar"><div className="side-label">WORKSPACE</div><button className={`side-link ${page==='dashboard'?'active':''}`} onClick={()=>setPage('dashboard')}><LayoutDashboard size={17}/> My screen</button><button className={`side-link ${page==='subscription'?'active':''}`} onClick={()=>setPage('subscription')}><CreditCard size={17}/> Subscription Model</button>{adminWorkspace&&<><div className="side-label admin-label">ADMINISTRATION</div><button className={`side-link admin-nav ${page==='admin'?'active':''}`} onClick={()=>setPage('admin')}><ShieldCheck size={17}/> Admin Dashboard <span className="admin-nav-count">{reports.filter(r=>r.status==='pending').length + payments.filter(p=>p.status==='pending').length}</span></button><button className={`side-link admin-nav ${page==='members'?'active':''}`} onClick={()=>setPage('members')}><Users size={17}/> Members <span className="admin-nav-count">{members.length}</span></button></>}<div className="sidebar-bottom"><div className="user-mini"><div className="user-avatar">{user.email?.[0]?.toUpperCase()}</div><div><b>{user.email}</b><small>{adminWorkspace?'Administrator':paid?'Paid Version':'Free Version'}</small></div></div></div></aside><main className={`dashboard-main ${adminWorkspace?'dashboard-admin':paid?'dashboard-paid':'dashboard-free'}`}><header className="dash-top"><div className="dash-breadcrumb">Workspace <ChevronRight size={14}/> {page==='admin'?'Admin Dashboard':page==='members'?'Members':page==='onboarding'?'Editor profile':page==='subscription'?'Subscription Model':'My screen'}</div>{isAdmin&&<div className="admin-view-switch" aria-label="Admin workspace navigation"><button className={adminView==='admin'&&page==='admin'?'selected admin-choice':''} onClick={()=>{setAdminView('admin');setPage('admin')}}>Admin</button><button className={adminView==='free'?'selected':''} onClick={()=>{setAdminView('free');setPage('dashboard')}}>Free Access</button><button className={adminView==='paid'?'selected paid-choice':''} onClick={()=>{setAdminView('paid');setPage('dashboard')}}>Paid Access</button><button className={page==='members'?'selected admin-choice':''} onClick={()=>{setAdminView('admin');setPage('members')}}>Members</button></div>}<div className="dash-user"><span className={`status-pill ${paid?'premium-pill':''}`}>{adminWorkspace?'ADMIN':paid?'PAID VERSION':'FREE VERSION'}</span><div className="user-avatar">{user.email?.[0]?.toUpperCase()}</div><button className="top-logout" onClick={signOut} disabled={signingOut}><LogOut size={15}/> <span>{signingOut?'Signing out…':'Log out'}</span></button></div></header><div className="dash-content"><Notice>{notice}</Notice>
       {page==='onboarding'&&!isAdmin&&<section className="onboarding-page"><section className="onboarding-card"><div className="onboarding-orbit" aria-hidden="true"><span/><span/><span/></div><div className="eyebrow"><span className="eyebrow-dot"></span> EDITOR APPLICATION</div><h1>Tell us about yourself<span>.</span></h1><p className="onboarding-intro">Share a few details about your skills and experience. Your application will be visible to the admin team.</p><form className="onboarding-form" onSubmit={submitOnboarding}>
