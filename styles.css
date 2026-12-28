@@ -1127,3 +1127,56 @@ img, svg, video, canvas { max-width: 100%; }
  .auth-wrap{padding-top:72px}
  .sidebar .brand{padding:0}
 }
+
+
+/* Match the homepage logo placement and treatment inside every signed-in workspace. */
+.dashboard-layout .sidebar>.brand{
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  height:34px;
+  min-height:34px;
+  padding:0;
+  margin:0 0 34px 0;
+  gap:0;
+}
+.dashboard-layout .sidebar .brand-logo-wrap,
+.dashboard-layout .dash-top .brand-logo-wrap,
+.auth-wrap .auth-brand .brand-logo-wrap,
+.footer .brand-logo-wrap,
+.topbar .brand-logo-wrap{
+  width:34px;
+  height:34px;
+  min-width:34px;
+  max-width:34px;
+  flex:0 0 34px;
+  border:1px solid rgba(190,174,255,.62);
+  border-radius:11px;
+  background:rgba(139,112,255,.13);
+  box-shadow:0 0 9px rgba(157,132,255,.34),0 0 22px rgba(139,112,255,.28),0 0 34px rgba(139,112,255,.14);
+}
+.dashboard-layout .sidebar .brand-logo,
+.dashboard-layout .dash-top .brand-logo,
+.auth-wrap .auth-brand .brand-logo,
+.footer .brand-logo,
+.topbar .brand-logo{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  filter:drop-shadow(0 0 3px rgba(202,188,255,.55)) brightness(1.18) contrast(1.06) saturate(1.12);
+}
+@media(max-width:620px){
+  .dashboard-layout .sidebar{
+    min-height:68px;
+    height:68px;
+    padding:17px 18px;
+  }
+  .dashboard-layout .sidebar>.brand{
+    height:34px;
+    min-height:34px;
+    margin:0;
+    padding:0;
+  }
+}
