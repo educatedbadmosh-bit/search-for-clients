@@ -1298,3 +1298,26 @@ img, svg, video, canvas { max-width: 100%; }
 .workspace-faq{max-width:900px;margin:0 auto}
 @media(min-width:621px){.global-brand{left:30px!important}.brand-menu{left:30px;top:72px}}
 @media(max-width:620px){.dash-top{padding-left:58px!important;padding-right:12px!important}.dash-content{padding-top:28px!important}.brand-menu{top:60px;left:12px}}
+
+/* Final desktop width + logo/menu polish requested. */
+html,body,#root,.app-shell{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important}
+.app-shell{overflow-x:hidden!important}
+.dashboard-layout{display:block!important;position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;left:auto!important;right:auto!important;transform:none!important}
+.dashboard-main{display:block!important;position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;left:auto!important;right:auto!important;transform:none!important;box-sizing:border-box!important}
+.dash-top{width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important}
+.dash-content{width:100%!important;max-width:1500px!important;box-sizing:border-box!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(22px,4vw,64px)!important;padding-right:clamp(22px,4vw,64px)!important}
+.global-brand .brand-logo-wrap{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.global-brand-trigger,.global-brand-trigger .brand,.global-brand-trigger .brand-logo-wrap{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+.global-brand-trigger:focus-visible{outline:2px solid rgba(169,154,255,.75)!important;outline-offset:4px!important;border-radius:8px}
+.brand-menu{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;background:rgba(91,65,170,.24)!important;border:1px solid rgba(169,154,255,.34)!important;box-shadow:0 18px 48px rgba(0,0,0,.55)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
+.brand-menu button,.brand-menu a{display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:44px!important;box-sizing:border-box!important;justify-content:flex-start!important;background:rgba(155,140,255,.055)!important;color:#e4ddff!important;border:1px solid transparent!important;border-radius:9px!important}
+.brand-menu button:hover,.brand-menu a:hover{background:rgba(155,140,255,.2)!important;border-color:rgba(169,154,255,.22)!important;color:#fff!important}
+.brand-menu-label{color:#c1b5f4!important}
+@media(min-width:621px){
+ .dashboard-layout,.dashboard-main{width:100%!important;max-width:none!important}
+ .dash-content{max-width:1500px!important;padding-top:48px!important;padding-bottom:90px!important}
+}
+@media(max-width:620px){
+ .dashboard-layout,.dashboard-main{width:100%!important}
+ .dash-content{width:100%!important;padding-left:17px!important;padding-right:17px!important}
+}
