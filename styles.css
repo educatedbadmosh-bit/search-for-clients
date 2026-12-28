@@ -1275,3 +1275,9 @@ img, svg, video, canvas { max-width: 100%; }
 .onboarding-choice input[type="checkbox"]{position:absolute!important;inset:auto!important;left:14px!important;top:50%!important;transform:translateY(-50%)!important;width:1px!important;height:1px!important;min-width:1px!important;min-height:1px!important;margin:0!important;padding:0!important;opacity:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important;clip-path:inset(50%)!important;pointer-events:none!important;z-index:0!important}
 .onboarding-choice .custom-check{z-index:1!important;background:#11172a!important;box-shadow:none!important}
 .onboarding-choice input[type="checkbox"]:checked+.custom-check{background:#8c75f5!important;box-shadow:0 0 0 3px rgba(140,117,245,.15)!important}
+
+
+/* Final onboarding checkbox fix: show one native checkbox only, never a duplicate square. */
+.onboarding-choice{display:flex!important;align-items:center!important;gap:10px!important;}
+.onboarding-choice input.onboarding-native-checkbox{position:static!important;inset:auto!important;display:inline-block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;margin:0!important;padding:0!important;opacity:1!important;clip-path:none!important;transform:none!important;appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#9b87ff!important;pointer-events:auto!important;cursor:pointer!important;z-index:auto!important;background:initial!important;border:initial!important;box-shadow:none!important;}
+.onboarding-choice .choice-text{flex:1!important;pointer-events:none!important;}
