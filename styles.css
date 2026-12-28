@@ -1200,3 +1200,22 @@ img, svg, video, canvas { max-width: 100%; }
 
 /* Keep workspace navigation clear of the fixed shared logo. */
 @media(min-width:621px){.dashboard-layout .sidebar{padding-top:80px}}
+
+
+/* Keep the shared logo pinned to the viewport during page scrolling. */
+.app-shell{overflow:visible}
+.global-brand{position:fixed!important;top:24px!important;left:max(18px,calc((100vw - 1200px)/2 + 18px))!important;z-index:1000!important;transform:none!important}
+.global-brand .brand{position:static!important}
+@media(max-width:620px){.global-brand{top:17px!important;left:12px!important}}
+
+/* Signed-in workspace logout action: consistently placed at the top-right. */
+.dash-user{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.top-logout{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.045);color:#d8dced;font-size:11px;font-weight:750;white-space:nowrap;transition:background .18s ease,border-color .18s ease}
+.top-logout:hover{background:rgba(155,140,255,.13);border-color:rgba(169,154,255,.42);color:#fff}
+.top-logout:disabled{opacity:.65;cursor:wait}
+@media(max-width:620px){
+  .dash-top{gap:8px}
+  .dash-user{gap:7px}
+  .top-logout{min-height:32px;padding:0 9px;font-size:10px;gap:5px}
+  .top-logout svg{width:13px;height:13px}
+}
