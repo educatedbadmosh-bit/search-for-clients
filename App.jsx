@@ -270,8 +270,8 @@ function LeadList({leads,onReport,onDelete,admin=false}) {
     const SourceIcon = sourceIcons[platform] || Globe;
     const audienceClass = lead.audience==='paid'?'paid-labels':'free-labels';
     return <article className={`lead-card ${audienceClass}`} key={lead.id}>
-      <div className="lead-card-top"><span className="lead-category">{lead.audience==='paid'?'PAID LISTING':'FREE LISTING'}</span><span className="lead-date">{new Date(lead.created_at).toLocaleDateString('en-IN')}</span></div>
-      <div className="lead-field lead-name-field"><span className="field-chip">NAME</span><div className="lead-name-row"><h3>{lead.client_name}</h3><span className="work-type-badge">{lead.work_type || 'Other'}</span></div></div>
+      <div className="lead-card-top"><div className="lead-top-badges"><span className="lead-category">{lead.audience==='paid'?'PAID LISTING':'FREE LISTING'}</span><span className="work-type-badge">{({'Long Video Editing':'LONG VIDEO EDITING','Short Video Editing':'SHORT VIDEO EDITING','Animation':'ANIMATION','Thumbnail Editing':'THUMBNAIL'}[lead.work_type] || String(lead.work_type || 'OTHER').toUpperCase())}</span></div><span className="lead-date">{new Date(lead.created_at).toLocaleDateString('en-IN')}</span></div>
+      <div className="lead-field lead-name-field"><span className="field-chip">NAME</span><h3>{lead.client_name}</h3></div>
       <div className="lead-field"><span className="field-chip">SOURCE</span><div className="source-line"><SourceIcon size={15}/><b>{platform}</b>{sourceValue&&<span className="source-username">{sourceValue}</span>}{sourceValue&&<button type="button" className="copy-source" onClick={()=>copySource(sourceValue)} aria-label="Copy source contact"><Copy size={13}/>{copiedSource===sourceValue?'Copied':copiedSource==='copy-error'?'Retry':'Copy'}</button>}</div></div>
       <div className="lead-field requirements-field"><span className="field-chip">REQUIREMENTS</span><p>{lead.requirements}</p></div>
       <div className="lead-field payout-field"><span className="field-chip">PAYOUT</span><div className="lead-payout"><b>{lead.payout || 'To be discussed'}</b></div></div>
