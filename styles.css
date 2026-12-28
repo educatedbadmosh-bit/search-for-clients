@@ -121,3 +121,24 @@
  .home-grid-flow,.dashboard-main {animation:none!important}
  * {scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Account version labels and administrator preview switcher */
+.admin-view-switch{display:flex;align-items:center;gap:5px;padding:4px;border:1px solid rgba(219,174,83,.24);border-radius:11px;background:rgba(13,18,31,.78)}
+.admin-view-switch button{border:1px solid transparent;border-radius:8px;padding:8px 11px;background:transparent;color:#aeb8cc;font:800 10px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer}
+.admin-view-switch button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.admin-view-switch button.selected{color:#f4d58e;border-color:rgba(219,174,83,.38);background:linear-gradient(135deg,rgba(192,145,54,.24),rgba(219,174,83,.12));box-shadow:inset 0 0 18px rgba(219,174,83,.06)}
+.admin-view-switch button.admin-choice.selected{color:#9be6b9;border-color:rgba(82,193,133,.35);background:rgba(65,175,112,.13)}
+.premium-pill{color:#f4d58e!important;border-color:rgba(219,174,83,.45)!important;background:linear-gradient(135deg,rgba(173,124,35,.3),rgba(219,174,83,.16))!important;box-shadow:0 0 18px rgba(219,174,83,.08)}
+.dashboard-free .status-pill{color:#b8d0ff;border-color:rgba(120,153,220,.3);background:rgba(89,130,207,.12)}
+.dashboard-free .version-icon{color:#a9c6ff;background:rgba(89,130,207,.14)}
+.dashboard-free .version-card{border-color:rgba(120,153,220,.18)}
+.dashboard-paid .status-pill,.dashboard-paid .version-card b{color:#f4d58e}
+.dashboard-paid .version-card{border-color:rgba(219,174,83,.3);background:linear-gradient(120deg,rgba(173,124,35,.14),rgba(219,174,83,.07))}
+.dashboard-paid .version-icon{color:#f4d58e;background:rgba(219,174,83,.16)}
+/* Consistent warm-gold grid identity across the site */
+.dashboard-main,.app-shell,.home-grid-flow{background-image:linear-gradient(rgba(219,174,83,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(219,174,83,.075) 1px,transparent 1px),radial-gradient(ellipse at 55% 0%,rgba(174,126,39,.10),transparent 58%)!important;background-size:28px 28px,28px 28px,auto!important}
+.dashboard-main{animation:grid-drift-subtle 18s linear infinite}
+.home-grid-flow{animation:grid-drift-horizontal 13s linear infinite}
+@media(max-width:850px){.dash-top{gap:10px;padding-left:18px;padding-right:18px}.admin-view-switch{margin-left:auto}.admin-view-switch button{padding:7px 8px;font-size:9px}}
+@media(max-width:620px){.dash-top{height:auto;min-height:58px;flex-wrap:wrap;padding:9px 13px}.dash-breadcrumb{order:1;flex:1}.admin-view-switch{order:3;flex:1 1 100%;justify-content:center}.admin-view-switch button{flex:1}.dash-user{order:2}.dash-user .status-pill{font-size:7px;padding:6px 7px}}
