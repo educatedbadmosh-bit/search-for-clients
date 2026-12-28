@@ -597,3 +597,78 @@ img, svg, video, canvas { max-width: 100%; }
   .lead-name-row {align-items:flex-start;gap:7px}
   .work-type-badge {font-size:8px;padding:6px 8px}
 }
+
+
+/* Homepage promise line */
+.hero-copy.hero-promise {
+  margin-top:18px !important;
+  font-size:clamp(20px,2.2vw,27px) !important;
+  line-height:1.3 !important;
+  font-weight:900 !important;
+  letter-spacing:-.7px !important;
+  color:#f4f2ff !important;
+}
+
+/* Keep work-type badges directly beside Free/Paid listing badges */
+.lead-card-top {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:10px !important;
+  min-width:0;
+}
+.lead-top-badges {
+  display:flex !important;
+  align-items:center !important;
+  flex-wrap:wrap !important;
+  gap:7px !important;
+  min-width:0;
+}
+.lead-card-top .lead-category,
+.lead-card-top .work-type-badge {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:29px !important;
+  box-sizing:border-box !important;
+  padding:6px 9px !important;
+  border-radius:7px !important;
+  font-size:8px !important;
+  line-height:1.2 !important;
+  letter-spacing:.65px !important;
+  font-weight:900 !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  margin:0 !important;
+}
+.free-labels .lead-card-top .lead-category,
+.free-labels .lead-card-top .work-type-badge {
+  color:#171717 !important;
+  background:#fff !important;
+  border:1px solid #dedede !important;
+  box-shadow:none !important;
+  animation:none !important;
+}
+.paid-labels .lead-card-top .lead-category,
+.paid-labels .lead-card-top .work-type-badge {
+  color:#392608 !important;
+  background:linear-gradient(110deg,#d6a63e 0%,#ffe9a6 25%,#e5b94f 50%,#fff0bd 70%,#c88f27 100%) !important;
+  background-size:220% 100% !important;
+  border:1px solid #f6d782 !important;
+  box-shadow:0 3px 13px rgba(230,180,66,.2),inset 0 1px 0 rgba(255,255,255,.65) !important;
+  animation:gold-label-shimmer 1.65s ease-in-out infinite !important;
+}
+.lead-card-top .lead-date {
+  flex:0 0 auto !important;
+  white-space:nowrap !important;
+  font-size:9px !important;
+}
+@media(max-width:620px) {
+  .hero-copy.hero-promise {font-size:20px !important}
+  .lead-top-badges {gap:5px !important}
+  .lead-card-top .lead-category,
+  .lead-card-top .work-type-badge {
+    font-size:7px !important;
+    padding:5px 7px !important;
+  }
+}
