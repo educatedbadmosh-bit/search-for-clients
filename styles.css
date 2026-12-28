@@ -986,3 +986,53 @@ img, svg, video, canvas { max-width: 100%; }
   .onboarding-page,.onboarding-orbit {animation:none !important}
   .onboarding-choice {transition:none}
 }
+
+
+/* Paid tier empty state uses the same premium gold surface as paid listings. */
+.paid-empty-state {
+  border:1px solid rgba(220,177,83,.55) !important;
+  border-radius:22px !important;
+  background:linear-gradient(135deg,#f7e3a5 0%,#dfb85d 42%,#f9e9b8 100%) !important;
+  color:#241a08 !important;
+  box-shadow:0 12px 34px rgba(193,146,48,.16),inset 0 1px 0 rgba(255,255,255,.7) !important;
+}
+.paid-empty-state h3,.paid-empty-state p {color:#34250c !important}
+.paid-empty-state .empty-icon {
+  color:#3b2a0e !important;
+  background:rgba(255,255,255,.35) !important;
+  border:1px solid rgba(111,76,16,.18) !important;
+}
+.free-empty-state {
+  background:var(--panel,rgba(255,255,255,.04));
+}
+.admin-view-switch {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.admin-view-switch button {
+  white-space:nowrap;
+}
+.portfolio-optional {
+  display:inline;
+  color:#9c91c9;
+  font-size:11px;
+  font-weight:600;
+}
+.member-portfolio a,.admin-application-details a {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:#b5a4ff;
+  font-weight:750;
+  text-decoration:none;
+}
+.member-portfolio a:hover,.admin-application-details a:hover {text-decoration:underline}
+.member-portfolio small {color:#929bb5;font-size:9px;font-weight:850;letter-spacing:.9px}
+.member-portfolio p {margin:5px 0 0;color:#e1e4f2;font-size:12px}
+@media(max-width:700px) {
+  .admin-view-switch {gap:4px}
+  .admin-view-switch button {padding:7px 9px;font-size:10px}
+}
