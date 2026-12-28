@@ -1225,3 +1225,34 @@ img, svg, video, canvas { max-width: 100%; }
 .otp-field input{letter-spacing:7px;text-align:center;font-size:20px!important;font-weight:800;max-width:100%;font-variant-numeric:tabular-nums}
 .otp-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-5px}
 .otp-actions .forgot-link{font-size:11px;padding:4px 0}
+
+
+/* Branded dropdowns for the editor onboarding form. Native select menus
+   use operating-system styling, so these controls render their own menu. */
+.theme-select{position:relative;width:100%;min-width:0}
+.theme-select-trigger{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 15px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:linear-gradient(145deg,rgba(25,32,55,.98),rgba(13,20,37,.98));color:#8994ae;text-align:left;font-size:12px;font-weight:550;box-shadow:inset 0 1px 0 rgba(255,255,255,.025);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.theme-select-trigger.has-value{color:#f4f3ff}
+.theme-select-trigger:hover,.theme-select-trigger.is-open{border-color:rgba(157,137,255,.72);background:linear-gradient(145deg,rgba(31,37,65,.99),rgba(15,22,41,.99))}
+.theme-select-trigger.is-open{box-shadow:0 0 0 3px rgba(157,137,255,.13)}
+.theme-select-chevron{flex:0 0 auto;color:#b6a8ff;transform:rotate(90deg);transition:transform .18s ease}
+.theme-select-trigger.is-open .theme-select-chevron{transform:rotate(-90deg)}
+.theme-select-menu{position:absolute;z-index:80;top:calc(100% + 8px);left:0;right:0;max-height:260px;overflow:auto;padding:6px;border:1px solid rgba(169,154,255,.28);border-radius:13px;background:linear-gradient(155deg,#1b2340,#11182c 78%);box-shadow:0 18px 46px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.055);backdrop-filter:blur(18px);animation:theme-menu-in .14s ease-out}
+.theme-select-option{width:100%;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#c6cce0;text-align:left;font-size:12px;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.theme-select-option:hover,.theme-select-option:focus-visible{outline:none;background:rgba(155,140,255,.12);color:#fff}
+.theme-select-option.selected{border-color:rgba(169,154,255,.22);background:rgba(155,140,255,.16);color:#e2dcff}
+.theme-select-option.selected svg{color:#b9aaff}
+@keyframes theme-menu-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.onboarding-fieldset{padding:18px;border:1px solid rgba(255,255,255,.085);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.012))}
+.onboarding-fieldset legend{padding:0 8px}
+.onboarding-options{gap:11px}
+.onboarding-choice{min-height:54px;padding:12px 14px!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:12px!important;background:rgba(255,255,255,.025)!important}
+.onboarding-choice.selected{border-color:rgba(164,143,255,.62)!important;background:linear-gradient(120deg,rgba(140,117,245,.16),rgba(124,157,255,.07))!important;box-shadow:inset 0 1px rgba(255,255,255,.045)}
+.onboarding-choice .choice-text{font-size:12px;line-height:1.5}
+.about-yourself-label{padding:17px;border:1px solid rgba(169,154,255,.18);border-radius:14px;background:linear-gradient(145deg,rgba(155,140,255,.055),rgba(255,255,255,.015))}
+.about-yourself-label .onboarding-about{min-height:150px;border-color:rgba(255,255,255,.13)!important;background:rgba(8,14,28,.72)!important}
+.about-yourself-label .onboarding-about:focus{border-color:#9d89ff!important}
+@media(max-width:620px){
+ .onboarding-fieldset{padding:14px}
+ .onboarding-choice{min-height:50px}
+ .theme-select-menu{max-height:230px}
+}
