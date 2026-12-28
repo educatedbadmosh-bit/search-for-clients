@@ -57,12 +57,12 @@ export default function App() {
     supabase.auth.getSession().then(({data}) => {
       if (recoveryHandled.current) return;
       setSession(data.session);
-      if (data.session) setPage(data.session.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard');
+      if (data.session) setPage(data.session.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
     });
     const {data:{subscription:authSub}} = supabase.auth.onAuthStateChange((event,next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') { recoveryHandled.current = true; setSession(null); setPage('reset-password'); }
-      else if (next) setPage(next.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard');
+      else if (next) setPage(next.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
       else setPage('home');
     });
     return () => authSub.unsubscribe();
@@ -151,14 +151,15 @@ export default function App() {
     if (result.data.session.user?.email?.toLowerCase() === ADMIN_EMAIL) {
       setPage('admin');
     } else {
-      const {error:markerError} = await supabase.rpc('clear_own_member_logout_marker');
-      if (markerError) { setNotice(markerError.message); return; }
       const {data:profile} = await supabase.from('member_profiles').select('*').eq('user_id',result.data.session.user.id).maybeSingle();
       setMemberProfile(profile || null);
+      const knownSoftware = ['Adobe Premiere Pro','Adobe After Effects','DaVinci Resolve','Final Cut Pro','CapCut','Filmora','Adobe Photoshop','Adobe Illustrator','Canva','Blender','VN Editor','Alight Motion'];
+      const savedSoftware = profile?.software?.[0] || '';
+      setOtherSoftware(savedSoftware && !knownSoftware.includes(savedSoftware) ? savedSoftware : '');
       setOnboardingForm({
         editing_types:profile?.editing_types || [],
         experience:profile?.experience || '',
-        software:profile?.software || [],
+        software:savedSoftware && knownSoftware.includes(savedSoftware) ? [savedSoftware] : savedSoftware ? ['Other'] : [],
         short_review:profile?.short_review || ''
       });
       setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
@@ -193,10 +194,11 @@ export default function App() {
     e.preventDefault();
     if (!onboardingForm.editing_types.length) return setNotice('Select at least one type of editing.');
     if (!onboardingForm.experience.trim()) return setNotice('Please add your editing experience.');
-    if (!onboardingForm.software.length && !otherSoftware.trim()) return setNotice('Select or enter the software you use.');
+    if (!onboardingForm.software.length) return setNotice('Please select the editing software you use.');
+    if (onboardingForm.software[0] === 'Other' && !otherSoftware.trim()) return setNotice('Please type the name of your editing software.');
     if (!onboardingForm.short_review.trim()) return setNotice('Please write a short review.');
     setBusy(true); setNotice('');
-    const software = [...new Set([...onboardingForm.software,...(otherSoftware.trim() ? [otherSoftware.trim()] : [])])];
+    const software = onboardingForm.software[0] === 'Other' ? [otherSoftware.trim()] : onboardingForm.software;
     const {data,error} = await supabase.from('member_profiles').update({
       editing_types:onboardingForm.editing_types,
       experience:onboardingForm.experience.trim(),
