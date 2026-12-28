@@ -39,6 +39,7 @@ export default function App() {
   const [paymentProof,setPaymentProof] = useState(null);
   const [faqOpen,setFaqOpen] = useState(0);
   const [adminView,setAdminView] = useState('free');
+  const [signingOut,setSigningOut] = useState(false);
 
   const user = session?.user;
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL;
@@ -133,7 +134,12 @@ export default function App() {
     setPage('dashboard');
   }
 
-  async function signOut() { await supabase.auth.signOut(); setSession(null); setPage('home'); }
+  async function signOut() {
+    setSigningOut(true);
+    await new Promise(resolve => window.setTimeout(resolve, 420));
+    await supabase.auth.signOut();
+    setSession(null); setPage('home'); setSigningOut(false);
+  }
   async function addLead(e) {
     e.preventDefault();
     const {error} = await supabase.from('client_leads').insert({...leadForm,created_by:user.id});
@@ -197,6 +203,8 @@ export default function App() {
   ];
 
   return <div className={`app-shell ${!user && page==='home' ? 'home-grid-flow' : ''}`}>
+    <div className="starfield" aria-hidden="true"><span/><span/><span/></div>
+    {signingOut&&<div className="signout-transition" role="status" aria-label="Signing out"><div className="signout-orbit"><span/><span/><span/></div><b>Signing out</b></div>}
     {!user ? <>
       <header className="topbar"><Brand/><nav><a href="#faq">FAQ</a><button className="nav-login" onClick={()=>{setAuthMode('login');setPage('auth')}}>Login <ArrowUpRight size={15}/></button></nav><button className="mobile-menu" onClick={()=>setPage('auth')}><Menu/></button></header>
       {page === 'reset-password' ? <main className="auth-wrap"><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> ACCOUNT SECURITY</div><h1>Set a new password</h1><p className="muted">Choose a new password for your Search for Clients account.</p><form className="form-stack" onSubmit={saveNewPassword}><label>New password<input type="password" minLength="8" required value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters"/></label><label>Confirm new password<input type="password" minLength="8" required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter the password again"/></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Updating…':'Update password'} <ArrowUpRight size={16}/></button></form></section></main> : page === 'terms' ? <TermsPage onBack={()=>setPage(termsReturnPage)}/> : page === 'auth' ? <main className="auth-wrap"><div className="auth-decoration"></div><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> YOUR NEXT OPPORTUNITY STARTS HERE</div><h1>{authMode==='login'?'Welcome back':'Create your account'}</h1><p className="muted">Sign in to continue to Search for Clients.</p><form onSubmit={authenticate} className="form-stack"><label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>{authMode==='login'&&<button type="button" className="forgot-link" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}<label className="check-row"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I agree to the <a href="#terms" onClick={e=>{e.preventDefault();setNotice('');setTermsReturnPage('auth');setPage('terms')}}>Terms & Conditions</a>.</span></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Please wait…':authMode==='login'?'Login':'Create account'} <ArrowUpRight size={17}/></button></form><p className="auth-switch">{authMode==='login'?"Don't have an account?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setNotice('')}}>{authMode==='login'?'Sign up':'Login'}</button></p><button className="back-link" onClick={()=>setPage('home')}>← Back to home</button></section></main> :
