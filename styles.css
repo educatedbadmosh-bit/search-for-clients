@@ -1036,3 +1036,27 @@ img, svg, video, canvas { max-width: 100%; }
   .admin-view-switch {gap:4px}
   .admin-view-switch button {padding:7px 9px;font-size:10px}
 }
+
+
+/* Members tab: aligned cards, consistent dark admin theme and clear role tags. */
+.members-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 16px;padding:14px 16px;border:1px solid rgba(82,193,133,.2);border-radius:13px;background:rgba(39,154,103,.065)}
+.members-toolbar>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.members-toolbar b{font-size:12px;color:#e9f5ef;font-weight:850}
+.members-toolbar small{font-size:10px;color:#929bb2}
+.members-list{display:grid;grid-template-columns:1fr;gap:13px}
+.member-card{min-width:0;padding:18px 19px;border:1px solid rgba(255,255,255,.095);border-radius:15px;background:linear-gradient(145deg,rgba(19,29,48,.96),rgba(13,21,37,.96));box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.member-card-head{display:flex;align-items:center;gap:12px;min-width:0;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.075)}
+.member-avatar{flex:0 0 37px;width:37px;height:37px;display:grid;place-items:center;border:1px solid rgba(155,140,255,.25);border-radius:11px;background:rgba(155,140,255,.12);color:#d0c7ff;font-size:13px;font-weight:900}
+.member-identity{min-width:0;flex:1}
+.member-identity>b{display:block;color:#f3f2fc;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.member-identity>small{display:block;margin-top:4px;color:#8995ad;font-size:9px;line-height:1.6;overflow-wrap:anywhere}
+.member-role-tag{font-size:10px;font-weight:950;letter-spacing:.65px}
+.member-role-free{color:#c7c9d3}.member-role-paid{color:#e8c56f}.member-role-admin{color:#79d8a6}
+.member-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;padding-top:15px}
+.member-details>div{min-width:0}
+.member-details>div>small{display:block;color:#8995ad;font-size:8px;font-weight:900;letter-spacing:1px}
+.member-details>div>p{margin:5px 0 0;color:#e0e5f0;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.member-details .member-review,.member-details .member-portfolio{grid-column:1/-1}
+.member-portfolio a{color:#b8abff}
+@media(max-width:760px){.members-toolbar{align-items:flex-start;flex-direction:column}.member-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}}
+@media(max-width:440px){.member-card{padding:15px}.member-details{grid-template-columns:1fr 1fr;gap:12px}.member-identity>b{font-size:11px}}
