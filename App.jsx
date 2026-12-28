@@ -42,7 +42,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isConfigured) return;
-    supabase.auth.getSession().then(({data}) => setSession(data.session));
+    supabase.auth.getSession().then(({data}) => { setSession(data.session); if (data.session) setPage(data.session.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard'); });
     const {data:{subscription:authSub}} = supabase.auth.onAuthStateChange((_event,next) => {
       setSession(next);
       if (next) setPage(next.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard'); else setPage('home');
