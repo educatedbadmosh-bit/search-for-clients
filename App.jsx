@@ -10,7 +10,7 @@ const ADMIN_EMAIL = 'educatedbadmosh@gmail.com';
 const money = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 function Brand({small=false}) {
-  return <a className={`brand ${small?'brand-small':''}`} href="#"><span className="brand-mark"><Search size={19}/></span><span>Search for <b>Clients</b></span></a>;
+  return <a className={`brand ${small?'brand-small':''}`} href="#" aria-label="Search for Clients"><img className="brand-logo" src="https://drive.google.com/thumbnail?id=1muiX2F9R6jwb-8EqxU0fltBXrb6qkMCV&sz=w2000" alt="Search for Clients logo" /></a>;
 }
 function Notice({children, type='info'}) { return children ? <div className={`notice ${type}`}>{children}</div> : null; }
 
