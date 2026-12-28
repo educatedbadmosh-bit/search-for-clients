@@ -204,7 +204,7 @@ export default function App() {
     if (!onboardingForm.software.length) return setNotice('Please select the editing software you use.');
     if (onboardingForm.software[0] === 'Other' && !otherSoftware.trim()) return setNotice('Please type the name of your editing software.');
     if (!onboardingForm.short_review.trim()) return setNotice('Please write a short review.');
-    if (portfolioUrl.trim() && !/^https?:\\/\\//i.test(portfolioUrl.trim())) return setNotice('Portfolio link must start with https:// or http://.');
+    if (portfolioUrl.trim() && !/^https?:\/\//i.test(portfolioUrl.trim())) return setNotice('Portfolio link must start with https:// or http://.');
     setBusy(true); setNotice('');
     const software = onboardingForm.software[0] === 'Other' ? [otherSoftware.trim()] : onboardingForm.software;
     const {data,error} = await supabase.from('member_profiles').update({
