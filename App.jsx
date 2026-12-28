@@ -1,0 +1,167 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Search, ArrowUpRight, Menu, X, Sparkles, ShieldCheck, CircleHelp, LogIn,
+  LayoutDashboard, Bell, LogOut, Plus, Trash2, Check, XCircle, ImagePlus,
+  Flag, MessageCircle, CreditCard, Clock3, Users, ChevronRight, Send
+} from 'lucide-react';
+import { supabase, isConfigured } from './supabase';
+
+const ADMIN_EMAIL = 'educatedbadmosh@gmail.com';
+const money = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+
+function Brand({small=false}) {
+  return <a className={`brand ${small?'brand-small':''}`} href="#"><span className="brand-mark"><Search size={19}/></span><span>Search for <b>Clients</b></span></a>;
+}
+function Notice({children, type='info'}) { return children ? <div className={`notice ${type}`}>{children}</div> : null; }
+
+export default function App() {
+  const [session,setSession] = useState(null);
+  const [page,setPage] = useState('home');
+  const [authMode,setAuthMode] = useState('login');
+  const [email,setEmail] = useState('');
+  const [password,setPassword] = useState('');
+  const [accepted,setAccepted] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [notice,setNotice] = useState('');
+  const [leads,setLeads] = useState([]);
+  const [reports,setReports] = useState([]);
+  const [subscription,setSubscription] = useState(null);
+  const [payments,setPayments] = useState([]);
+  const [leadForm,setLeadForm] = useState({client_name:'',source:'',requirements:'',audience:'paid'});
+  const [reportLead,setReportLead] = useState(null);
+  const [reportText,setReportText] = useState('');
+  const [reportFiles,setReportFiles] = useState([]);
+  const [paymentRef,setPaymentRef] = useState('');
+  const [paymentProof,setPaymentProof] = useState(null);
+  const [faqOpen,setFaqOpen] = useState(0);
+
+  const user = session?.user;
+  const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL;
+  const paid = isAdmin || subscription?.status === 'active';
+
+  useEffect(() => {
+    if (!isConfigured) return;
+    supabase.auth.getSession().then(({data}) => setSession(data.session));
+    const {data:{subscription:authSub}} = supabase.auth.onAuthStateChange((_event,next) => {
+      setSession(next);
+      if (next) setPage('dashboard'); else setPage('home');
+    });
+    return () => authSub.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (user) loadDashboard();
+  }, [user?.id]);
+
+  async function loadDashboard() {
+    const [{data:sub},{data:leadData},{data:reportData},{data:paymentData}] = await Promise.all([
+      supabase.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle(),
+      supabase.from('client_leads').select('*').order('created_at',{ascending:false}),
+      isAdmin ? supabase.from('scam_reports').select('*, client_leads(client_name, audience)').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+      isAdmin ? supabase.from('payment_requests').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]})
+    ]);
+    setSubscription(sub || null);
+    setLeads(leadData || []);
+    setReports(reportData || []);
+    setPayments(paymentData || []);
+  }
+
+  async function authenticate(e) {
+    e.preventDefault(); setNotice('');
+    if (!accepted) return setNotice('Please accept the Terms & Conditions to continue.');
+    if (!isConfigured) return setNotice('Connect your Supabase project first. Add the two environment values from .env.example.');
+    setBusy(true);
+    const result = authMode === 'signup'
+      ? await supabase.auth.signUp({email:email.trim(),password})
+      : await supabase.auth.signInWithPassword({email:email.trim(),password});
+    setBusy(false);
+    if (result.error) return setNotice(result.error.message);
+    if (authMode === 'signup' && !result.data.session) {
+      setNotice('Account created. If email confirmation is enabled in Supabase, confirm your email before logging in.');
+    } else {
+      setNotice(''); setPage('dashboard');
+    }
+  }
+
+  async function signOut() { await supabase.auth.signOut(); setSession(null); setPage('home'); }
+  async function addLead(e) {
+    e.preventDefault();
+    const {error} = await supabase.from('client_leads').insert({...leadForm,created_by:user.id});
+    if (error) return setNotice(error.message);
+    setLeadForm({client_name:'',source:'',requirements:'',audience:'paid'});
+    setNotice('Client opportunity published.'); loadDashboard();
+  }
+  async function deleteLead(id) {
+    const {error} = await supabase.from('client_leads').delete().eq('id',id);
+    setNotice(error ? error.message : 'Post deleted.'); loadDashboard();
+  }
+  async function submitReport(e) {
+    e.preventDefault();
+    if (reportFiles.length < 2) return setNotice('Please attach at least two screenshots or images.');
+    setBusy(true);
+    const paths = [];
+    for (const file of reportFiles) {
+      const safeName = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+      const {error} = await supabase.storage.from('scam-evidence').upload(safeName,file,{upsert:false});
+      if (error) { setBusy(false); return setNotice(error.message); }
+      paths.push(safeName);
+    }
+    const {error} = await supabase.from('scam_reports').insert({lead_id:reportLead.id,reporter_id:user.id,description:reportText,evidence_paths:paths});
+    setBusy(false);
+    if (error) return setNotice(error.message);
+    setReportLead(null); setReportText(''); setReportFiles([]); setNotice('Your report has been sent to the admin for review.');
+  }
+  async function reviewReport(report, accepted) {
+    const {error} = await supabase.from('scam_reports').update({status:accepted?'accepted':'rejected',reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',report.id);
+    if (!error && accepted) await supabase.from('client_leads').delete().eq('id',report.lead_id);
+    setNotice(error ? error.message : accepted ? 'Report accepted and post removed.' : 'Report rejected.');
+    loadDashboard();
+  }
+  async function requestPayment(e) {
+    e.preventDefault();
+    if (!paymentProof) return setNotice('Please attach your payment screenshot.');
+    setBusy(true);
+    const path = `${user.id}/${crypto.randomUUID()}-${paymentProof.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+    const upload = await supabase.storage.from('payment-proofs').upload(path,paymentProof);
+    if (upload.error) { setBusy(false); return setNotice(upload.error.message); }
+    const {error} = await supabase.from('payment_requests').insert({user_id:user.id,plan:'Starter · 30 days',amount:49,upi_reference:paymentRef,proof_path:path});
+    setBusy(false);
+    setNotice(error ? error.message : 'Payment submitted. Your plan will activate after admin verification.');
+  }
+  async function reviewPayment(item, approve) {
+    const {error} = await supabase.from('payment_requests').update({status:approve?'approved':'rejected',reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',item.id);
+    if (!error && approve) {
+      const expires = new Date(); expires.setDate(expires.getDate()+30);
+      await supabase.from('subscriptions').upsert({user_id:item.user_id,status:'active',plan:'Starter',starts_at:new Date().toISOString(),ends_at:expires.toISOString(),payment_request_id:item.id},{onConflict:'user_id'});
+    }
+    setNotice(error ? error.message : approve ? 'Payment approved. Subscription activated for 30 days.' : 'Payment rejected.');
+    loadDashboard();
+  }
+
+  const visibleLeads = useMemo(() => leads.filter(l => isAdmin || (paid && l.audience === 'paid')), [leads,isAdmin,paid]);
+  const faqs = [
+    ['What is Search for Clients?', 'A focused platform where editors can discover client opportunities shared by the admin.'],
+    ['What does the free version include?', 'You can create an account and access your dashboard. Client opportunity listings are available to active paid members.'],
+    ['How does the paid plan activate?', 'Submit the payment reference and payment screenshot. The admin verifies it and activates the 30-day plan.'],
+    ['How do I report a suspicious client?', 'Open the report option on a listing, write a clear explanation, and attach at least two supporting images.']
+  ];
+
+  return <div className="app-shell">
+    {!user ? <>
+      <header className="topbar"><Brand/><nav><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><button className="nav-login" onClick={()=>{setAuthMode('login');setPage('auth')}}>Login <ArrowUpRight size={15}/></button></nav><button className="mobile-menu" onClick={()=>setPage('auth')}><Menu/></button></header>
+      {page === 'auth' ? <main className="auth-wrap"><div className="auth-decoration"></div><section className="auth-card"><div className="eyebrow"><span className="eyebrow-dot"></span> YOUR NEXT OPPORTUNITY STARTS HERE</div><h1>{authMode==='login'?'Welcome back':'Create your account'}</h1><p className="muted">Sign in to continue to Search for Clients.</p><form onSubmit={authenticate} className="form-stack"><label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label><label className="check-row"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I agree to the <a href="#terms" onClick={()=>setNotice('Terms: Use this platform responsibly. Verify opportunities independently. We do not guarantee client legitimacy, payments, or outcomes. Do not share passwords or sensitive information.')}>Terms & Conditions</a>.</span></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Please wait…':authMode==='login'?'Login':'Create account'} <ArrowUpRight size={17}/></button></form><p className="auth-switch">{authMode==='login'?"Don't have an account?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setNotice('')}}>{authMode==='login'?'Sign up':'Login'}</button></p><button className="back-link" onClick={()=>setPage('home')}>← Back to home</button></section></main> :
+      <><main className="hero"><div className="hero-glow glow-a"></div><div className="hero-glow glow-b"></div><div className="hero-content"><div className="eyebrow"><span className="eyebrow-dot"></span> A BETTER WAY TO FIND CLIENTS</div><h1>Search for<br/><span>Clients.</span></h1><p className="hero-copy">Find opportunities. Focus on your craft.<br/>Make your next editing connection count.</p><div className="hero-actions"><button className="btn btn-primary" onClick={()=>{setAuthMode('signup');setPage('auth')}}>Get Started <ArrowUpRight size={18}/></button><a className="btn btn-secondary" href="mailto:educatedbadmosh@gmail.com">Contact Us <MessageCircle size={17}/></a></div><div className="hero-trust"><span><ShieldCheck size={16}/> Admin-reviewed listings</span><span><Sparkles size={16}/> Built for editors</span></div></div><div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="glass-card card-main"><div className="mini-top"><span className="mini-icon"><Search size={17}/></span><span className="mini-status">OPPORTUNITY BOARD</span><span className="mini-dots">•••</span></div><div className="fake-search"><Search size={15}/> Search client opportunities</div><div className="lead-preview"><div className="avatar avatar-violet">C</div><div><b>Creative project</b><small>Short-form video editing</small></div><span className="preview-tag">NEW</span></div><div className="lead-preview"><div className="avatar avatar-blue">M</div><div><b>Marketing team</b><small>YouTube & social content</small></div><span className="preview-tag">NEW</span></div><div className="mini-footer"><span><span className="live-dot"></span> Curated opportunities</span><span>Explore <ChevronRight size={14}/></span></div></div><div className="floating-note note-top"><span className="note-icon"><ShieldCheck size={16}/></span><span><b>Reviewed reports</b><small>Community safety tools</small></span></div><div className="floating-note note-bottom"><span className="note-icon note-spark"><Sparkles size={16}/></span><span><b>Made for creators</b><small>One focused workspace</small></span></div></div></main><section className="feature-strip"><div><span className="feature-icon"><Search/></span><b>Find opportunities</b><small>Relevant client briefs in one place.</small></div><div><span className="feature-icon"><ShieldCheck/></span><b>Report suspicious posts</b><small>Help keep the community informed.</small></div><div><span className="feature-icon"><Users/></span><b>Built for editors</b><small>Spend more time doing your best work.</small></div></section><section className="pricing-section" id="pricing"><div className="section-heading"><div className="eyebrow">SIMPLE MEMBERSHIP</div><h2>Choose your access.</h2><p>Start free. Upgrade when you're ready to explore client listings.</p></div><div className="pricing-card"><div><span className="plan-label">STARTER PLAN</span><h3>One plan. Clear access.</h3><p>Unlock paid client opportunities for 30 days after payment verification.</p></div><div className="price"><strong>₹49</strong><span>/ 30 days</span><button className="btn btn-primary" onClick={()=>{setAuthMode('signup');setPage('auth')}}>Get Started <ArrowUpRight size={16}/></button></div></div></section><section className="faq-section" id="faq"><div className="section-heading"><div className="eyebrow">GOOD TO KNOW</div><h2>Frequently asked questions.</h2></div><div className="faq-list">{faqs.map(([q,a],i)=><div className="faq-item" key={q}><button onClick={()=>setFaqOpen(faqOpen===i?-1:i)}><span>{q}</span><span className="faq-plus">{faqOpen===i?'−':'+'}</span></button>{faqOpen===i&&<p>{a}</p>}</div>)}</div></section><footer className="footer"><Brand small/><span>© {new Date().getFullYear()} Search for Clients. All rights reserved.</span><a href="mailto:educatedbadmosh@gmail.com">Contact support <ArrowUpRight size={14}/></a></footer></>}
+    </> : <div className="dashboard-layout"><aside className="sidebar"><Brand/><div className="side-label">WORKSPACE</div><button className={`side-link ${page==='dashboard'?'active':''}`} onClick={()=>setPage('dashboard')}><LayoutDashboard size={17}/> My screen</button>{paid&&<button className={`side-link ${page==='subscription'?'active':''}`} onClick={()=>setPage('subscription')}><CreditCard size={17}/> Subscription Model</button>}{isAdmin&&<><div className="side-label admin-label">ADMIN</div><button className={`side-link ${page==='admin'?'active':''}`} onClick={()=>setPage('admin')}><ShieldCheck size={17}/> Admin panel</button></>}<div className="sidebar-bottom"><div className="user-mini"><div className="user-avatar">{user.email?.[0]?.toUpperCase()}</div><div><b>{user.email}</b><small>{isAdmin?'Administrator':paid?'Starter member':'Free Version'}</small></div></div><button className="side-link logout" onClick={signOut}><LogOut size={17}/> Log out</button></div></aside><main className="dashboard-main"><header className="dash-top"><div className="dash-mobile-brand"><Brand small/></div><div className="dash-breadcrumb">Workspace <ChevronRight size={14}/> {page==='admin'?'Admin panel':page==='subscription'?'Subscription Model':'My screen'}</div><div className="dash-user"><span className="status-pill">{isAdmin?'ADMIN ACCESS':paid?'STARTER PLAN':'FREE VERSION'}</span><div className="user-avatar">{user.email?.[0]?.toUpperCase()}</div></div></header><div className="dash-content"><Notice>{notice}</Notice>
+      {page==='dashboard'&&<><div className="dash-welcome"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Clients for Today<span>.</span></h1><p>Keep track of opportunities and your membership.</p></div><div className="version-card"><span className="version-icon"><Sparkles size={18}/></span><div><small>CURRENT ACCESS</small><b>{isAdmin?'Admin':paid?'Starter · Active':'Free Version'}</b></div></div></div>{!paid?<div className="empty-state"><div className="empty-icon"><Search size={25}/></div><h2>No clients for today</h2><p>Client listings are available with an active subscription.</p><button className="btn btn-primary" onClick={()=>setPage('subscription')}>View subscription <ArrowUpRight size={16}/></button></div>:<LeadList leads={visibleLeads} onReport={setReportLead} onDelete={isAdmin?deleteLead:null}/>}</>}
+      {page==='subscription'&&<><div className="eyebrow">MEMBERSHIP</div><h1 className="page-title">Subscription Model<span>.</span></h1><p className="page-subtitle">Your access to the Search for Clients opportunity board.</p><div className="subscription-card"><div><span className="plan-label">STARTER · 30 DAYS</span><h2>₹49 <small>/ 30 days</small></h2><p>Access paid client opportunities while your membership is active.</p></div><div className="sub-status"><span className={`status-pill ${paid?'success':''}`}>{paid?'ACTIVE':'NOT ACTIVE'}</span>{subscription?.ends_at&&<small>Valid until {new Date(subscription.ends_at).toLocaleDateString('en-IN')}</small>}</div></div>{!paid&&<div className="payment-box"><h3>Request subscription activation</h3><p>Pay ₹49 using the UPI details supplied by the website owner, then submit the payment reference and screenshot below. Admin approval is required.</p><form className="form-stack" onSubmit={requestPayment}><label>UPI transaction reference<input value={paymentRef} onChange={e=>setPaymentRef(e.target.value)} placeholder="Enter UPI reference / UTR" required/></label><label>Payment screenshot<input type="file" accept="image/*" onChange={e=>setPaymentProof(e.target.files?.[0]||null)} required/></label><button className="btn btn-primary" disabled={busy}>{busy?'Submitting…':'Submit for verification'} <ArrowUpRight size={16}/></button></form></div>}<div className="agent-card"><div className="agent-icon"><MessageCircle/></div><div><h3>Contact with our Agent</h3><p>Need help with your subscription or access?</p><a href="mailto:educatedbadmosh@gmail.com">Contact support <ArrowUpRight size={14}/></a></div></div><h2 className="subsection-title">Clients for Today</h2>{paid?<LeadList leads={visibleLeads} onReport={setReportLead} onDelete={isAdmin?deleteLead:null}/>:<div className="empty-state compact"><h3>No clients for today</h3><p>Activate your subscription to view paid listings.</p></div>}</>}
+      {page==='admin'&&isAdmin&&<><div className="eyebrow">CONTROL CENTRE</div><h1 className="page-title">Admin panel<span>.</span></h1><p className="page-subtitle">Publish opportunities, review reports and verify subscriptions.</p><div className="admin-grid"><section className="panel"><div className="panel-heading"><h2><Plus size={18}/> Publish a client</h2><span className="tiny-label">NEW LISTING</span></div><form className="form-stack" onSubmit={addLead}><label>Client / brand name<input required value={leadForm.client_name} onChange={e=>setLeadForm({...leadForm,client_name:e.target.value})} placeholder="e.g. Creator or business name"/></label><label>Source / contact channel<input required value={leadForm.source} onChange={e=>setLeadForm({...leadForm,source:e.target.value})} placeholder="Instagram, email, website, etc."/></label><label>Requirements<textarea required rows="4" value={leadForm.requirements} onChange={e=>setLeadForm({...leadForm,requirements:e.target.value})} placeholder="Describe the editing requirements…"/></label><label>Publish to<select value={leadForm.audience} onChange={e=>setLeadForm({...leadForm,audience:e.target.value})}><option value="paid">Paid members</option><option value="free">Free members</option></select></label><button className="btn btn-primary">Publish opportunity <ArrowUpRight size={16}/></button></form></section><section className="panel"><div className="panel-heading"><h2><Flag size={18}/> Scam reports</h2><span className="count-pill">{reports.filter(r=>r.status==='pending').length} pending</span></div>{reports.length===0?<p className="muted">No reports submitted yet.</p>:reports.map(r=><div className="review-row" key={r.id}><div><b>{r.client_leads?.client_name||'Deleted listing'}</b><small>{r.description}</small><span className="tiny-label">{r.status}</span></div>{r.status==='pending'&&<div className="review-actions"><button title="Accept report and remove post" onClick={()=>reviewReport(r,true)}><Check size={16}/></button><button title="Reject report" onClick={()=>reviewReport(r,false)}><XCircle size={16}/></button></div>}</div>)}</section><section className="panel full-panel"><div className="panel-heading"><h2><CreditCard size={18}/> Payment verification</h2><span className="count-pill">{payments.filter(p=>p.status==='pending').length} pending</span></div>{payments.length===0?<p className="muted">No payment requests yet.</p>:payments.map(p=><div className="review-row" key={p.id}><div><b>{p.plan} · {money(p.amount)}</b><small>Reference: {p.upi_reference||'Not provided'} · User: {p.user_id}</small><span className="tiny-label">{p.status}</span></div>{p.status==='pending'&&<div className="review-actions"><button title="Approve payment" onClick={()=>reviewPayment(p,true)}><Check size={16}/></button><button title="Reject payment" onClick={()=>reviewPayment(p,false)}><XCircle size={16}/></button></div>}</div>)}</section></div><section className="panel leads-admin"><div className="panel-heading"><h2><Users size={18}/> All client posts</h2><span className="count-pill">{leads.length} total</span></div><LeadList leads={leads} onDelete={deleteLead} admin/></section></>}
+      {page==='admin'&&!isAdmin&&<div className="empty-state"><ShieldCheck/><h2>Access restricted</h2><p>This section is only available to the site administrator.</p></div>}
+    </div></main></div>}
+    {reportLead&&<div className="modal-backdrop"><section className="modal"><button className="modal-close" onClick={()=>setReportLead(null)}><X/></button><div className="eyebrow">COMMUNITY SAFETY</div><h2>Report for Scam</h2><p className="muted">Report: <b>{reportLead.client_name}</b>. Include enough context for the admin to review.</p><form className="form-stack" onSubmit={submitReport}><label>Describe why this post seems suspicious<textarea rows="4" required value={reportText} onChange={e=>setReportText(e.target.value)} placeholder="Explain what happened and why you are reporting this listing…"/></label><label>Evidence images (minimum 2)<input type="file" accept="image/*" multiple required onChange={e=>setReportFiles(Array.from(e.target.files||[]))}/><small className="field-help">{reportFiles.length} image(s) selected</small></label><Notice>{notice}</Notice><button className="btn btn-primary full" disabled={busy}>{busy?'Submitting…':'Submit report'} <Send size={16}/></button></form></section></div>}
+  </div>;
+}
+
+function LeadList({leads,onReport,onDelete,admin=false}) {
+  if (!leads.length) return <div className="empty-state compact"><div className="empty-icon"><Search size={22}/></div><h3>No clients for today</h3><p>New opportunities will appear here when published.</p></div>;
+  return <div className="lead-grid">{leads.map(lead=><article className="lead-card" key={lead.id}><div className="lead-card-top"><span className="lead-category">{lead.audience==='paid'?'PAID LISTING':'PUBLIC LISTING'}</span><span className="lead-date">{new Date(lead.created_at).toLocaleDateString('en-IN')}</span></div><h3>{lead.client_name}</h3><div className="source-line"><span className="source-dot"></span>{lead.source}</div><p>{lead.requirements}</p><div className="lead-actions">{onReport&&<button className="text-action" onClick={()=>onReport(lead)}><Flag size={14}/> Report for Scam</button>}{onDelete&&<button className="text-action danger" onClick={()=>onDelete(lead.id)}><Trash2 size={14}/> Delete</button>}</div></article>)}</div>;
+}
