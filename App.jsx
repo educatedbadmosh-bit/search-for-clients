@@ -162,6 +162,32 @@ export default function App() {
   </div>;
 }
 
+
+function TermsPage({onBack}) {
+  const sections = [
+    ['1. Our role','Search for Clients is a platform that collects, identifies and presents client opportunities from different publicly available or submitted sources in one place. We aim to make discovery easier for users.'],
+    ['2. No employment or agency relationship','Using this platform does not make you our employee, contractor, partner or agent. Search for Clients does not represent you in negotiations and does not act as an employer or recruitment agency.'],
+    ['3. No guarantee of work','We do not guarantee that a listing will lead to a reply, interview, project, client relationship, payment or any specific result. Opportunities may change or become unavailable at any time.'],
+    ['4. Verify every opportunity independently','You are responsible for checking the identity, background, requirements and legitimacy of every client before sharing information, accepting work or entering into an agreement. Use your own judgment and take appropriate precautions.'],
+    ['5. Client dealings and payments','Any discussion, negotiation, agreement or transaction with a client is between you and that client. Search for Clients is not responsible for scams, misleading statements, ghosting, non-payment, delayed payment, disputes, changed project terms or work quality. We cannot guarantee recovery of money or resolution of a dispute.'],
+    ['6. No commission or middleman','Unless clearly stated otherwise in a separate written agreement, we do not take a commission from your client payments and do not act as a middleman in your work arrangements.'],
+    ['7. Reporting suspicious listings','You may report a listing that you believe is suspicious and provide a clear explanation with supporting evidence. Reports may be reviewed by the admin. Submitting a report does not guarantee that it will be accepted, that a listing will be removed, or that money or losses will be recovered.'],
+    ['8. User conduct and account security','You must provide accurate account information, keep your login details secure, and use the platform lawfully and respectfully. Do not misuse listings, submit knowingly false reports, impersonate others or attempt unauthorized access.'],
+    ['9. Listings and platform availability','We may review, edit, suspend or remove listings and may update, pause or discontinue platform features. We aim to keep the service available but do not guarantee uninterrupted or error-free access.'],
+    ['10. Limitation of responsibility','To the extent permitted by applicable law, Search for Clients is not liable for indirect or consequential loss, lost opportunities, lost income or disputes arising from dealings between users and clients. Nothing in these terms excludes any liability that cannot legally be excluded.'],
+    ['11. Acceptance and updates','By creating an account or using the platform, you confirm that you have read and agree to these Terms & Conditions. We may update these terms from time to time. Continued use after an update means you accept the revised terms.']
+  ];
+  return <main className="terms-wrap"><article className="terms-card">
+    <button className="back-link terms-back" onClick={onBack}>← Back</button>
+    <div className="eyebrow"><span className="eyebrow-dot"></span> PLEASE READ CAREFULLY</div>
+    <h1>Terms & <span>Conditions.</span></h1>
+    <p className="terms-intro">These terms explain the role of Search for Clients and the responsibilities of people using the platform. Please read them before creating an account.</p>
+    {sections.map(([heading,body])=><section className="terms-point" key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
+    <p className="terms-note">These terms are a general platform-use draft and should be reviewed for compliance with applicable laws before launch.</p>
+    <button className="btn btn-primary" onClick={onBack}>I have read these terms <ArrowUpRight size={16}/></button>
+  </article></main>;
+}
+
 function LeadList({leads,onReport,onDelete,admin=false}) {
   if (!leads.length) return <div className="empty-state compact"><div className="empty-icon"><Search size={22}/></div><h3>No clients for today</h3><p>New opportunities will appear here when published.</p></div>;
   return <div className="lead-grid">{leads.map(lead=><article className="lead-card" key={lead.id}><div className="lead-card-top"><span className="lead-category">{lead.audience==='paid'?'PAID LISTING':'PUBLIC LISTING'}</span><span className="lead-date">{new Date(lead.created_at).toLocaleDateString('en-IN')}</span></div><h3>{lead.client_name}</h3><div className="source-line"><span className="source-dot"></span>{lead.source}</div><p>{lead.requirements}</p><div className="lead-actions">{onReport&&<button className="text-action" onClick={()=>onReport(lead)}><Flag size={14}/> Report for Scam</button>}{onDelete&&<button className="text-action danger" onClick={()=>onDelete(lead.id)}><Trash2 size={14}/> Delete</button>}</div></article>)}</div>;
