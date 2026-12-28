@@ -1219,3 +1219,9 @@ img, svg, video, canvas { max-width: 100%; }
   .top-logout{min-height:32px;padding:0 9px;font-size:10px;gap:5px}
   .top-logout svg{width:13px;height:13px}
 }
+
+
+/* Email verification code field */
+.otp-field input{letter-spacing:7px;text-align:center;font-size:20px!important;font-weight:800;max-width:100%;font-variant-numeric:tabular-nums}
+.otp-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-5px}
+.otp-actions .forgot-link{font-size:11px;padding:4px 0}
