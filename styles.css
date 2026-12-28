@@ -1281,3 +1281,20 @@ img, svg, video, canvas { max-width: 100%; }
 .onboarding-choice{display:flex!important;align-items:center!important;gap:10px!important;}
 .onboarding-choice input.onboarding-native-checkbox{position:static!important;inset:auto!important;display:inline-block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;margin:0!important;padding:0!important;opacity:1!important;clip-path:none!important;transform:none!important;appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#9b87ff!important;pointer-events:auto!important;cursor:pointer!important;z-index:auto!important;background:initial!important;border:initial!important;box-shadow:none!important;}
 .onboarding-choice .choice-text{flex:1!important;pointer-events:none!important;}
+
+/* Desktop workspace: center the main content without a permanent side column. */
+.dashboard-layout{display:block!important;min-height:100vh!important;width:100%!important;background:transparent!important}
+.dashboard-main{width:100%!important;max-width:none!important;min-width:0!important;margin:0 auto!important}
+.dash-top{width:100%!important;max-width:1440px!important;margin:0 auto!important;padding-left:clamp(24px,5vw,72px)!important;padding-right:clamp(24px,5vw,72px)!important}
+.dash-content{width:100%!important;max-width:1120px!important;margin:0 auto!important;padding-left:clamp(20px,4vw,48px)!important;padding-right:clamp(20px,4vw,48px)!important}
+.global-brand-trigger{display:block;padding:0;border:0;background:transparent;line-height:0;cursor:pointer}
+.global-brand-trigger:focus-visible{outline:2px solid #a99aff;outline-offset:5px;border-radius:13px}
+.brand-menu-backdrop{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.32);border:0;cursor:default}
+.brand-menu{position:fixed;top:68px;left:18px;z-index:1001;width:min(270px,calc(100vw - 36px));padding:12px;border:1px solid rgba(169,154,255,.25);border-radius:16px;background:linear-gradient(155deg,#171a2d,#090d18 82%);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(18px);animation:theme-menu-in .16s ease-out}
+.brand-menu-label{padding:8px 10px 10px;color:#818ba5;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.brand-menu button,.brand-menu a{width:100%;min-height:43px;display:flex;align-items:center;gap:11px;padding:10px;border:0;border-radius:9px;background:transparent;color:#d8dced;text-align:left;text-decoration:none;font-size:12px;font-weight:650;cursor:pointer}
+.brand-menu button:hover,.brand-menu a:hover{background:rgba(155,140,255,.13);color:#fff}
+.brand-menu svg{color:#b7a9ff;flex:0 0 auto}
+.workspace-faq{max-width:900px;margin:0 auto}
+@media(min-width:621px){.global-brand{left:30px!important}.brand-menu{left:30px;top:72px}}
+@media(max-width:620px){.dash-top{padding-left:58px!important;padding-right:12px!important}.dash-content{padding-top:28px!important}.brand-menu{top:60px;left:12px}}
