@@ -545,3 +545,120 @@ img, svg, video, canvas { max-width: 100%; }
 @media(prefers-reduced-motion:reduce) {
   .lead-card.paid-labels,.lead-card.paid-labels:before { animation:none !important; }
 }
+
+
+/* FINAL listing-card layout: solid tier-coloured card; field labels are plain text. */
+.lead-grid > article.lead-card.free-labels {
+  background:#fff !important;
+  background-color:#fff !important;
+  background-image:none !important;
+  color:#151515 !important;
+  border:1px solid #e7e7e7 !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.16) !important;
+}
+.lead-grid > article.lead-card.paid-labels {
+  background:linear-gradient(115deg,#c58b24 0%,#f4d27b 20%,#ffe9a8 38%,#d6a039 57%,#f9df91 76%,#bd801d 100%) !important;
+  background-size:240% 100% !important;
+  background-color:#dfae4d !important;
+  color:#241704 !important;
+  border:1px solid #f3d17e !important;
+  box-shadow:0 10px 30px rgba(176,121,24,.25),inset 0 1px 0 rgba(255,255,255,.5) !important;
+  animation:client-card-gold-sweep 5s ease-in-out infinite;
+}
+@keyframes client-card-gold-sweep {
+  0%,100% { background-position:100% 0; }
+  50% { background-position:0 0; }
+}
+/* Keep all card content above the premium shimmer and remove every label badge. */
+.lead-grid > article.lead-card > * {
+  position:relative;
+  z-index:1;
+}
+.lead-grid > article.lead-card .field-chip {
+  display:inline-block !important;
+  width:auto !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  color:inherit !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+  letter-spacing:1px !important;
+  line-height:1.35 !important;
+  text-align:left !important;
+  animation:none !important;
+}
+/* Strong, readable data values on both solid card colours. */
+.lead-grid > article.lead-card.free-labels h3,
+.lead-grid > article.lead-card.free-labels .source-line,
+.lead-grid > article.lead-card.free-labels .source-line b,
+.lead-grid > article.lead-card.free-labels .source-username,
+.lead-grid > article.lead-card.free-labels .requirements-field p,
+.lead-grid > article.lead-card.free-labels .lead-payout b,
+.lead-grid > article.lead-card.free-labels .work-type-value,
+.lead-grid > article.lead-card.free-labels .lead-date,
+.lead-grid > article.lead-card.free-labels .lead-category,
+.lead-grid > article.lead-card.free-labels .text-action,
+.lead-grid > article.lead-card.free-labels .copy-source {
+  color:#111 !important;
+  font-weight:800 !important;
+}
+.lead-grid > article.lead-card.paid-labels h3,
+.lead-grid > article.lead-card.paid-labels .source-line,
+.lead-grid > article.lead-card.paid-labels .source-line b,
+.lead-grid > article.lead-card.paid-labels .source-username,
+.lead-grid > article.lead-card.paid-labels .requirements-field p,
+.lead-grid > article.lead-card.paid-labels .lead-payout b,
+.lead-grid > article.lead-card.paid-labels .work-type-value,
+.lead-grid > article.lead-card.paid-labels .lead-date,
+.lead-grid > article.lead-card.paid-labels .lead-category,
+.lead-grid > article.lead-card.paid-labels .text-action,
+.lead-grid > article.lead-card.paid-labels .copy-source {
+  color:#241704 !important;
+  font-weight:800 !important;
+}
+.lead-grid > article.lead-card .lead-field {
+  grid-template-columns:110px minmax(0,1fr) !important;
+  align-items:start !important;
+  column-gap:14px !important;
+  row-gap:7px !important;
+}
+.lead-grid > article.lead-card .lead-field h3,
+.lead-grid > article.lead-card .lead-field p,
+.lead-grid > article.lead-card .source-line,
+.lead-grid > article.lead-card .lead-payout,
+.lead-grid > article.lead-card .work-type-value {
+  margin:0 !important;
+  font-weight:800 !important;
+}
+.lead-grid > article.lead-card.free-labels .lead-category,
+.lead-grid > article.lead-card.paid-labels .lead-category {
+  background:transparent !important;
+  border:0 !important;
+  padding:0 !important;
+  border-radius:0 !important;
+  color:inherit !important;
+}
+.lead-grid > article.lead-card.free-labels .copy-source,
+.lead-grid > article.lead-card.paid-labels .copy-source,
+.lead-grid > article.lead-card.free-labels .work-type-value,
+.lead-grid > article.lead-card.paid-labels .work-type-value {
+  background:transparent !important;
+  border-color:currentColor !important;
+}
+@media(max-width:620px) {
+  .lead-grid > article.lead-card .lead-field {
+    grid-template-columns:1fr !important;
+    row-gap:5px !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lead-grid > article.lead-card.paid-labels { animation:none !important; }
+}
