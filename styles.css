@@ -1266,3 +1266,12 @@ img, svg, video, canvas { max-width: 100%; }
 .onboarding-choice:focus-within{outline:2px solid rgba(169,150,255,.9);outline-offset:2px;border-color:#a996ff!important}
 .onboarding-choice input[type="checkbox"]:checked+.custom-check{background:#8c75f5!important;border-color:#c0b2ff!important}
 @media(max-width:620px){.onboarding-options{grid-template-columns:1fr!important;gap:9px!important}.onboarding-choice{min-height:50px!important}}
+
+
+/* Remove the stray solid checkbox/input panel and retain a clean custom checkbox. */
+.onboarding-fieldset,.onboarding-options{background:transparent!important;box-shadow:none!important}
+.onboarding-choice{background:rgba(255,255,255,.025)!important;box-shadow:none!important;isolation:isolate}
+.onboarding-choice.selected{background:linear-gradient(120deg,rgba(140,117,245,.16),rgba(124,157,255,.07))!important;box-shadow:none!important}
+.onboarding-choice input[type="checkbox"]{position:absolute!important;inset:auto!important;left:14px!important;top:50%!important;transform:translateY(-50%)!important;width:1px!important;height:1px!important;min-width:1px!important;min-height:1px!important;margin:0!important;padding:0!important;opacity:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;box-shadow:none!important;clip-path:inset(50%)!important;pointer-events:none!important;z-index:0!important}
+.onboarding-choice .custom-check{z-index:1!important;background:#11172a!important;box-shadow:none!important}
+.onboarding-choice input[type="checkbox"]:checked+.custom-check{background:#8c75f5!important;box-shadow:0 0 0 3px rgba(140,117,245,.15)!important}
