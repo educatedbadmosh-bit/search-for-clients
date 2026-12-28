@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search, ArrowUpRight, Menu, X, Sparkles, ShieldCheck, CircleHelp, LogIn, Copy,
   LayoutDashboard, Bell, LogOut, Plus, Trash2, Check, XCircle, ImagePlus,
@@ -16,6 +16,7 @@ function Notice({children, type='info'}) { return children ? <div className={`no
 
 export default function App() {
   const [session,setSession] = useState(null);
+  const recoveryHandled = useRef(false);
   const [page,setPage] = useState('home');
   const [termsReturnPage,setTermsReturnPage] = useState('auth');
   const [authMode,setAuthMode] = useState('login');
@@ -44,10 +45,14 @@ export default function App() {
 
   useEffect(() => {
     if (!isConfigured) return;
-    supabase.auth.getSession().then(({data}) => { setSession(data.session); if (data.session) setPage(data.session.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard'); });
+    supabase.auth.getSession().then(({data}) => {
+      if (recoveryHandled.current) return;
+      setSession(data.session);
+      if (data.session) setPage(data.session.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard');
+    });
     const {data:{subscription:authSub}} = supabase.auth.onAuthStateChange((event,next) => {
       setSession(next);
-      if (event === 'PASSWORD_RECOVERY') { setSession(null); setPage('reset-password'); }
+      if (event === 'PASSWORD_RECOVERY') { recoveryHandled.current = true; setSession(null); setPage('reset-password'); }
       else if (next) setPage(next.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'dashboard');
       else setPage('home');
     });
