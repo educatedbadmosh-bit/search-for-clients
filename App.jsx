@@ -370,7 +370,6 @@ export default function App() {
           <button onClick={()=>{setPage('dashboard');setMenuOpen(false)}}><LayoutDashboard size={16}/> My screen</button>
           <button onClick={()=>{setPage('subscription');setMenuOpen(false)}}><CreditCard size={16}/> Subscription Model</button>
           <button onClick={()=>{setTermsReturnPage(page);setPage('terms');setMenuOpen(false)}}><ShieldCheck size={16}/> Terms & Conditions</button>
-          <button onClick={()=>{setPage('faq');setMenuOpen(false)}}><CircleHelp size={16}/> FAQ</button>
           <a href="mailto:educatedbadmosh@gmail.com" onClick={()=>setMenuOpen(false)}><Mail size={16}/> Contact Us</a>
         </>}
       </nav></>}
