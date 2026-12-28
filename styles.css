@@ -1180,3 +1180,12 @@ img, svg, video, canvas { max-width: 100%; }
     padding:0;
   }
 }
+
+/* Match homepage logo alignment in signed-in workspaces: 30px desktop / 18px mobile. */
+@media(min-width:621px){
+  .dashboard-layout .sidebar{padding-left:30px}
+  .dashboard-layout .sidebar>.brand{margin-left:0}
+}
+@media(max-width:620px){
+  .dashboard-layout .sidebar{padding-left:18px}
+}
