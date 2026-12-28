@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" fill="none">
+<defs>
+ <linearGradient id="bg" x1="70" y1="40" x2="720" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#18264a"/><stop offset="1" stop-color="#090f20"/></linearGradient>
+ <linearGradient id="accent" x1="150" y1="130" x2="660" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#4f75ff"/></linearGradient>
+ <linearGradient id="green" x1="470" y1="240" x2="690" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#8ef0bd"/><stop offset="1" stop-color="#36c98b"/></linearGradient>
+ <filter id="shadow" x="0" y="0" width="780" height="520" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="18"/></filter>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#91a6d9" stroke-opacity=".10"/></pattern>
+</defs>
+<rect width="780" height="520" rx="28" fill="url(#bg)"/><rect width="780" height="520" rx="28" fill="url(#grid)"/>
+<circle cx="620" cy="80" r="120" fill="#7558ff" fill-opacity=".22" filter="url(#shadow)"/><circle cx="120" cy="400" r="110" fill="#387bff" fill-opacity=".15" filter="url(#shadow)"/>
+<rect x="64" y="48" width="652" height="410" rx="20" fill="#070c19" stroke="#9caeff" stroke-opacity=".42" stroke-width="2"/>
+<path d="M64 82Q64 48 98 48H682Q716 48 716 82V112H64V82Z" fill="#141d35"/>
+<circle cx="91" cy="80" r="5" fill="#f18b9d"/><circle cx="109" cy="80" r="5" fill="#f4c66e"/><circle cx="127" cy="80" r="5" fill="#75d7ac"/>
+<rect x="88" y="132" width="142" height="294" rx="12" fill="#101a30" stroke="#fff" stroke-opacity=".07"/>
+<rect x="105" y="151" width="108" height="34" rx="9" fill="#6553c9" fill-opacity=".32"/><circle cx="122" cy="168" r="6" fill="#b7a5ff"/><rect x="137" y="164" width="57" height="7" rx="3.5" fill="#e2ddff"/>
+<g fill="#8d9ab8"><rect x="137" y="210" width="54" height="6" rx="3"/><rect x="137" y="251" width="63" height="6" rx="3"/><rect x="137" y="292" width="47" height="6" rx="3"/><rect x="137" y="333" width="58" height="6" rx="3"/></g>
+<g fill="#8f82ec"><circle cx="122" cy="213" r="6"/><circle cx="122" cy="254" r="6"/><circle cx="122" cy="295" r="6"/><circle cx="122" cy="336" r="6"/></g>
+<rect x="250" y="132" width="440" height="62" rx="12" fill="#121e36" stroke="#fff" stroke-opacity=".08"/>
+<text x="272" y="158" fill="#9daac6" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">YOUR CREATOR WORKSPACE</text><text x="272" y="179" fill="#fff" font-family="Arial,sans-serif" font-size="19" font-weight="700">Find your next client</text>
+<rect x="250" y="210" width="440" height="132" rx="14" fill="#172642" stroke="url(#green)" stroke-opacity=".9" stroke-width="1.5"/>
+<rect x="269" y="228" width="94" height="94" rx="10" fill="#283d63"/>
+<rect x="279" y="238" width="74" height="43" rx="6" fill="#597cb2"/><path d="M279 275L299 256L315 269L330 250L353 275V281H279V275Z" fill="#9ebce4"/><circle cx="337" cy="248" r="5" fill="#f1d08a"/>
+<rect x="279" y="289" width="74" height="5" rx="2.5" fill="#9fb3d8" fill-opacity=".6"/><rect x="279" y="301" width="49" height="5" rx="2.5" fill="#9fb3d8" fill-opacity=".35"/>
+<text x="383" y="245" fill="#aab8d5" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">NEW CLIENT OPPORTUNITY</text><text x="383" y="271" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Video editing project</text><text x="383" y="292" fill="#b6c2d8" font-family="Arial,sans-serif" font-size="11">Short-form videos · YouTube content</text><text x="383" y="315" fill="#8ee8b7" font-family="Arial,sans-serif" font-size="11" font-weight="700">Client request reviewed</text>
+<rect x="570" y="235" width="101" height="86" rx="11" fill="#0e1d2b"/><text x="585" y="257" fill="#9eb0c9" font-family="Arial,sans-serif" font-size="9" font-weight="700">STATUS</text><rect x="582" y="269" width="78" height="34" rx="8" fill="url(#green)"/><path d="M596 285L602 291L613 279" stroke="#08351f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="618" y="290" fill="#08351f" font-family="Arial,sans-serif" font-size="10" font-weight="700">ACCEPTED</text>
+<g><rect x="250" y="360" width="137" height="66" rx="10" fill="#121e36" stroke="#fff" stroke-opacity=".08"/><rect x="401" y="360" width="137" height="66" rx="10" fill="#121e36" stroke="#fff" stroke-opacity=".08"/><rect x="552" y="360" width="138" height="66" rx="10" fill="#121e36" stroke="#fff" stroke-opacity=".08"/><circle cx="271" cy="383" r="8" fill="#8e7cf0"/><circle cx="422" cy="383" r="8" fill="#67a6f2"/><circle cx="573" cy="383" r="8" fill="#62d6a3"/><rect x="286" y="379" width="77" height="6" rx="3" fill="#e4e9f8"/><rect x="286" y="394" width="55" height="5" rx="2.5" fill="#8291b0"/><rect x="437" y="379" width="77" height="6" rx="3" fill="#e4e9f8"/><rect x="437" y="394" width="55" height="5" rx="2.5" fill="#8291b0"/><rect x="588" y="379" width="77" height="6" rx="3" fill="#e4e9f8"/><rect x="588" y="394" width="55" height="5" rx="2.5" fill="#8291b0"/></g>
+<rect x="298" y="475" width="314" height="9" rx="4.5" fill="#65779d" fill-opacity=".55"/><path d="M355 458H555L584 475H326L355 458Z" fill="#263654"/>
+</svg>
