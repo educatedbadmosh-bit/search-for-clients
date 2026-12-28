@@ -38,7 +38,7 @@ export default function App() {
   const [paymentRef,setPaymentRef] = useState('');
   const [paymentProof,setPaymentProof] = useState(null);
   const [faqOpen,setFaqOpen] = useState(0);
-  const [adminView,setAdminView] = useState('free');
+  const [adminView,setAdminView] = useState('admin');
   const [signingOut,setSigningOut] = useState(false);
   const [members,setMembers] = useState([]);
   const [memberProfile,setMemberProfile] = useState(null);
