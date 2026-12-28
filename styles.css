@@ -1321,3 +1321,23 @@ html,body,#root,.app-shell{width:100%!important;max-width:none!important;min-wid
  .dashboard-layout,.dashboard-main{width:100%!important}
  .dash-content{width:100%!important;padding-left:17px!important;padding-right:17px!important}
 }
+
+/* Top-left brand logo: softly rounded edges with a brighter purple shine and glow. */
+.global-brand .brand-logo-wrap{
+  position:relative!important;
+  overflow:hidden!important;
+  border:1px solid rgba(190,174,255,.82)!important;
+  border-radius:14px!important;
+  background:linear-gradient(145deg,rgba(177,151,255,.24),rgba(108,79,210,.16))!important;
+  box-shadow:0 0 8px rgba(177,151,255,.72),0 0 18px rgba(139,112,255,.58),0 0 32px rgba(139,112,255,.38),inset 0 0 9px rgba(211,198,255,.2)!important;
+  animation:brand-purple-glow 2.8s ease-in-out infinite alternate!important;
+}
+.global-brand .brand-logo{
+  border-radius:13px!important;
+  filter:drop-shadow(0 0 4px rgba(220,208,255,.82)) brightness(1.24) contrast(1.08) saturate(1.18)!important;
+}
+@keyframes brand-purple-glow{
+  from{box-shadow:0 0 7px rgba(177,151,255,.52),0 0 16px rgba(139,112,255,.4),0 0 26px rgba(139,112,255,.24),inset 0 0 7px rgba(211,198,255,.15)}
+  to{box-shadow:0 0 11px rgba(198,179,255,.88),0 0 24px rgba(139,112,255,.72),0 0 40px rgba(139,112,255,.46),inset 0 0 12px rgba(226,216,255,.26)}
+}
+@media(prefers-reduced-motion:reduce){.global-brand .brand-logo-wrap{animation:none!important}}
