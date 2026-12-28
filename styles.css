@@ -1341,3 +1341,14 @@ html,body,#root,.app-shell{width:100%!important;max-width:none!important;min-wid
   to{box-shadow:0 0 11px rgba(198,179,255,.88),0 0 24px rgba(139,112,255,.72),0 0 40px rgba(139,112,255,.46),inset 0 0 12px rgba(226,216,255,.26)}
 }
 @media(prefers-reduced-motion:reduce){.global-brand .brand-logo-wrap{animation:none!important}}
+
+/* Center desktop workspace and keep top-left logo clear of page navigation/content. */
+@media(min-width:621px){
+  .dashboard-layout{display:block!important;width:100vw!important;max-width:100vw!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
+  .dashboard-main{width:100%!important;max-width:100%!important;margin:0 auto!important;box-sizing:border-box!important}
+  .dash-top{width:100%!important;max-width:100%!important;margin:0 auto!important;padding-left:92px!important;padding-right:32px!important;box-sizing:border-box!important}
+  .dash-content{width:100%!important;max-width:1360px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(28px,4vw,64px)!important;padding-right:clamp(28px,4vw,64px)!important;padding-top:42px!important;box-sizing:border-box!important}
+}
+@media(max-width:620px){
+  .dash-top{padding-left:64px!important;padding-right:14px!important}
+}
