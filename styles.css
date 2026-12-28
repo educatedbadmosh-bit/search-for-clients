@@ -239,3 +239,21 @@ button:active,.btn:active,.side-link:active{transform:scale(.96)!important;box-s
 button:active,.btn:active,.side-link:active{transform:scale(.975)!important}
 .auth-card,.terms-card,.hero-content,.hero-art,.dash-content,.lead-card,.panel{animation:surface-enter .72s cubic-bezier(.18,.72,.22,1) both}
 @media(max-width:620px){.listing-form .audience-picker{grid-template-columns:1fr}.lead-card{gap:12px}}
+
+
+/* White is the free workspace accent everywhere except the purple brand mark */
+.dashboard-free .eyebrow,.dashboard-free .eyebrow-dot,.dashboard-free .btn-primary,
+.dashboard-free .forgot-link,.dashboard-free .auth-switch button,.dashboard-free .back-link,
+.dashboard-free .text-action,.dashboard-free .count-pill,.dashboard-free .lead-category,
+.dashboard-free .panel-heading h2 svg,.dashboard-free .empty-icon,.dashboard-free .faq-plus,
+.dashboard-free .agent-icon,.dashboard-free .plan-label,.dashboard-free .source-dot,
+.dashboard-free .lead-payout b{color:#fff!important}
+.dashboard-free .eyebrow-dot,.dashboard-free .source-dot{background:#fff!important;box-shadow:0 0 10px rgba(255,255,255,.55)}
+.dashboard-free .btn-primary{background:#fff!important;color:#080808!important;border-color:#fff!important;box-shadow:0 7px 24px rgba(255,255,255,.12)!important}
+.dashboard-free .btn-primary:hover{box-shadow:0 10px 30px rgba(255,255,255,.22)!important}
+.dashboard-free .empty-icon,.dashboard-free .agent-icon,.dashboard-free .feature-icon{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.25)!important}
+.dashboard-free .count-pill{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.22)}
+.dashboard-free .lead-category{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);padding:6px 9px;border-radius:8px}
+.dashboard-free .form-stack input:focus,.dashboard-free .form-stack textarea:focus,.dashboard-free .form-stack select:focus{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.dashboard-free .text-action:hover,.dashboard-free .forgot-link:hover,.dashboard-free .auth-switch button:hover{color:#fff!important;text-shadow:0 0 12px rgba(255,255,255,.4)}
+.dashboard-free .lead-payout b{color:#fff!important}
