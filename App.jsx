@@ -216,7 +216,7 @@ export default function App() {
 
   async function verifyEmailOtp(e) {
     e.preventDefault(); setNotice('');
-    if (!/^\\d{6}$/.test(emailOtp.trim())) return setNotice('Enter the 6-digit code sent to your email.');
+    if (!/^\d{6}$/.test(emailOtp.trim())) return setNotice('Enter the 6-digit code sent to your email.');
     if (!isConfigured) return setNotice('Email verification is unavailable until Supabase is connected.');
     setBusy(true);
     const {data,error} = await supabase.auth.verifyOtp({email:email.trim(),token:emailOtp.trim(),type:'signup'});
