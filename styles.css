@@ -672,3 +672,18 @@ img, svg, video, canvas { max-width: 100%; }
     padding:5px 7px !important;
   }
 }
+
+
+/* Final tuning: calmer gold shimmer and clearer spacing between header badges */
+.lead-top-badges {
+  gap:14px !important;
+}
+.paid-labels .lead-card-top .lead-category,
+.paid-labels .lead-card-top .work-type-badge {
+  animation-duration:3.2s !important;
+}
+@media(max-width:620px) {
+  .lead-top-badges {
+    gap:10px !important;
+  }
+}
