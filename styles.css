@@ -1189,3 +1189,11 @@ img, svg, video, canvas { max-width: 100%; }
 @media(max-width:620px){
   .dashboard-layout .sidebar{padding-left:18px}
 }
+
+
+/* One persistent brand mark shared by every route and account state. */
+.global-brand{position:fixed;top:24px;left:max(18px,calc((100vw - 1200px)/2 + 18px));z-index:60;display:block;line-height:0;}
+.global-brand .brand{display:inline-flex;padding:0;margin:0;}
+.global-brand .brand-logo-wrap{width:34px;height:34px;min-width:34px;max-width:34px;flex:0 0 34px;border:1px solid rgba(190,174,255,.62);border-radius:11px;background:rgba(139,112,255,.13);box-shadow:0 0 9px rgba(157,132,255,.34),0 0 22px rgba(139,112,255,.28),0 0 34px rgba(139,112,255,.14);}
+.global-brand .brand-logo{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:drop-shadow(0 0 3px rgba(202,188,255,.55)) brightness(1.18) contrast(1.06) saturate(1.12);}
+@media(max-width:620px){.global-brand{top:17px;left:12px;}}
