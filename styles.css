@@ -309,3 +309,127 @@ img, svg, video, canvas { max-width: 100%; }
 }
 .brand { font-weight: 750; letter-spacing: -.025em; }
 .brand b { font-weight: 950; letter-spacing: -.035em; }
+
+
+/* Listing cards: solid, high-contrast labels with consistent spacing. */
+.lead-card {
+  gap: 18px !important;
+  padding: 24px !important;
+  background: rgba(9,10,13,.96) !important;
+}
+.lead-card-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:34px;
+  margin-bottom:2px;
+}
+.lead-field {
+  width:100%;
+  display:grid !important;
+  grid-template-columns:minmax(118px,142px) minmax(0,1fr);
+  align-items:center !important;
+  column-gap:16px !important;
+  row-gap:8px !important;
+  min-height:42px;
+}
+.lead-field > .field-chip {
+  width:100%;
+  min-width:0;
+  min-height:34px;
+  box-sizing:border-box;
+  justify-content:center;
+  padding:8px 12px !important;
+  border-radius:8px !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:1.1px !important;
+  white-space:nowrap;
+}
+.lead-field > h3,
+.lead-field > p,
+.lead-field > .source-line,
+.lead-field > .lead-payout,
+.lead-field > .work-type-value {
+  min-width:0;
+  margin-top:0 !important;
+  margin-bottom:0 !important;
+}
+.free-labels .field-chip {
+  color:#111 !important;
+  background:linear-gradient(115deg,#fff 0%,#f4f4f4 48%,#fff 100%) !important;
+  border:1px solid #fff !important;
+  box-shadow:0 3px 13px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.paid-labels .field-chip {
+  position:relative;
+  overflow:hidden;
+  color:#241704 !important;
+  background:linear-gradient(110deg,#d6a63e 0%,#ffe9a6 23%,#e5b94f 48%,#fff0bd 66%,#c88f27 100%) !important;
+  background-size:220% 100% !important;
+  border:1px solid #f6d782 !important;
+  box-shadow:0 3px 16px rgba(230,180,66,.28),inset 0 1px 0 rgba(255,255,255,.72) !important;
+  animation:gold-label-shimmer 3.2s ease-in-out infinite;
+}
+@keyframes gold-label-shimmer {
+  0%,100% { background-position:100% 0; filter:brightness(1); }
+  50% { background-position:0 0; filter:brightness(1.12); }
+}
+.free-labels .lead-category {
+  color:#111 !important;
+  background:#fff !important;
+  border:1px solid #fff !important;
+  border-radius:8px;
+  padding:8px 11px;
+  font-weight:900;
+}
+.paid-labels .lead-category {
+  color:#241704 !important;
+  background:linear-gradient(110deg,#d6a63e,#ffe9a6,#d6a63e) !important;
+  background-size:220% 100% !important;
+  border:1px solid #f6d782 !important;
+  animation:gold-label-shimmer 3.2s ease-in-out infinite;
+  border-radius:8px;
+  padding:8px 11px;
+  font-weight:900;
+}
+.dashboard-admin .listing-form button.btn-primary,
+.dashboard-admin .listing-form button[type="submit"] {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:10px !important;
+  min-height:48px !important;
+  width:100% !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+  cursor:pointer !important;
+  color:#07150d !important;
+  background:linear-gradient(110deg,#a8f2c5 0%,#55d98b 48%,#31b875 100%) !important;
+  border:1px solid #8be9b0 !important;
+  box-shadow:0 8px 26px rgba(55,205,124,.28),inset 0 1px 0 rgba(255,255,255,.42) !important;
+  font-weight:900 !important;
+  text-shadow:none !important;
+}
+.dashboard-admin .listing-form button.btn-primary:hover,
+.dashboard-admin .listing-form button[type="submit"]:hover {
+  filter:brightness(1.12) !important;
+  box-shadow:0 11px 32px rgba(55,205,124,.4) !important;
+  transform:translateY(-2px);
+}
+.dashboard-admin .listing-form button.btn-primary:disabled,
+.dashboard-admin .listing-form button[type="submit"]:disabled {
+  opacity:.72 !important;
+  cursor:not-allowed !important;
+  filter:grayscale(.25);
+}
+@media(max-width:620px) {
+  .lead-card { padding:18px !important; gap:15px !important; }
+  .lead-field { grid-template-columns:1fr; gap:8px !important; }
+  .lead-field > .field-chip { width:max-content; min-width:126px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .paid-labels .field-chip,.paid-labels .lead-category { animation:none !important; }
+}
