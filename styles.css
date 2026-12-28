@@ -1111,6 +1111,19 @@ img, svg, video, canvas { max-width: 100%; }
 /* Compact logo: unchanged footprint, brighter artwork and soft purple glow. */
 .brand-logo-wrap{display:block;width:34px;height:34px;min-width:34px;max-width:34px;flex:0 0 34px;overflow:hidden;border:1px solid rgba(190,174,255,.62);border-radius:11px;background:rgba(139,112,255,.13);box-shadow:0 0 9px rgba(157,132,255,.34),0 0 22px rgba(139,112,255,.28),0 0 34px rgba(139,112,255,.14)}
 .brand-logo{display:block;width:100%;height:100%;object-fit:cover;object-position:center;mix-blend-mode:multiply;filter:brightness(1.22) contrast(1.08) saturate(1.12);filter:drop-shadow(0 0 3px rgba(202,188,255,.55)) brightness(1.18) contrast(1.06) saturate(1.12)}
-.brand-small .brand-logo-wrap{width:28px;height:28px;min-width:28px;max-width:28px;flex-basis:28px;border-radius:9px}
+.brand-small .brand-logo-wrap{width:34px;height:34px;min-width:34px;max-width:34px;flex-basis:34px;border-radius:11px}
 .topbar{padding-left:18px}
 @media(max-width:620px){.topbar{padding-left:12px}}
+
+
+/* Use the exact home-page logo treatment on authentication and workspace pages. */
+.auth-brand{position:absolute;top:24px;left:max(30px,calc((100vw - 1200px)/2 + 30px));z-index:3}
+.auth-brand .brand{padding:0}
+.sidebar>.brand{padding:0 8px 34px}
+.dash-mobile-brand .brand{padding:0}
+.dash-mobile-brand .brand-logo-wrap{width:34px;height:34px;min-width:34px;max-width:34px;flex-basis:34px;border-radius:11px}
+@media(max-width:620px){
+ .auth-brand{top:17px;left:18px}
+ .auth-wrap{padding-top:72px}
+ .sidebar .brand{padding:0}
+}
