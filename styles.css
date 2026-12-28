@@ -191,3 +191,51 @@ button:active,.btn:active,.side-link:active{transform:scale(.96)!important;box-s
 @keyframes orbit-spin{to{transform:rotate(360deg)}}
 @keyframes signout-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.starfield:before,.starfield:after,.starfield span,.signout-orbit{animation:none!important}.auth-card,.terms-card,.hero-content,.hero-art,.dash-content,.lead-card,.panel{animation:none!important}button,.btn,.side-link{transition:none!important}}
+
+
+/* Requested white free tier, pill-style listing metadata and smoother motion */
+.brand-mark{color:#b8a7ff!important;border-color:rgba(184,167,255,.42)!important;background:rgba(139,112,255,.13)!important;box-shadow:0 0 22px rgba(139,112,255,.14)!important}
+.brand{color:#f7f7fb}
+.dashboard-free{--accent:#fff;--accent-rgb:255,255,255}
+.dashboard-free .side-link.active,.dashboard-free .version-icon,.dashboard-free .status-pill,.dashboard-free .lead-category,.dashboard-free .text-action,.dashboard-free .panel-heading h2 svg,.dashboard-free .page-title span,.dashboard-free .dash-welcome h1 span{color:#fff!important}
+.dashboard-free .side-link.active,.dashboard-free .version-icon,.dashboard-free .status-pill{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.34)!important}
+.dashboard-free .page-title span,.dashboard-free .dash-welcome h1 span{background:none!important;-webkit-text-fill-color:#fff!important}
+.dashboard-free .lead-card,.dashboard-free .panel,.dashboard-free .payment-box,.dashboard-free .agent-card{border-color:rgba(255,255,255,.22)!important}
+.dashboard-free .lead-card{box-shadow:0 12px 34px rgba(0,0,0,.22),0 0 0 1px rgba(255,255,255,.025)}
+.lead-card{display:flex;flex-direction:column;gap:13px}
+.lead-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.field-chip{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;min-height:25px;border:1px solid currentColor;border-radius:8px;font-size:9px;line-height:1;letter-spacing:1.25px;font-weight:900}
+.free-labels .field-chip{color:#fff;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.38)}
+.paid-labels .field-chip{color:#f2c76b;background:rgba(242,199,107,.09);border-color:rgba(242,199,107,.48)}
+.lead-field h3{margin:0!important;font-size:19px!important}
+.source-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.source-line>svg{flex-shrink:0;color:var(--accent,#fff)}
+.source-line>b{color:#f5f5f5;font-size:11px}
+.source-username{overflow-wrap:anywhere;color:#c8ced8;font-size:11px}
+.copy-source{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:9px;font-weight:800;transition:background .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s ease}
+.copy-source:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.requirements-field p{margin:0!important;min-height:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.payout-field .lead-payout{width:100%;padding:0;margin:0;border:0}
+.payout-field .lead-payout b{font-size:15px}
+.work-type-value{display:inline-flex;padding:8px 11px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(255,255,255,.045);color:#e9edf5;font-size:11px;font-weight:700}
+.free-labels .work-type-value{border-color:rgba(255,255,255,.2)}
+.paid-labels .work-type-value{border-color:rgba(242,199,107,.24);color:#f2d99e}
+.lead-actions{margin-top:auto}
+.listing-form .audience-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:13px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.025)}
+.audience-picker>.field-help{grid-column:1/-1}
+.audience-option{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;padding:11px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.035);font-size:11px!important;cursor:pointer}
+.audience-option input{accent-color:#fff}
+.audience-option small{margin-left:auto;font-size:9px;color:#9da7b8;font-weight:700}
+.audience-option.selected-free{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.09)}
+.audience-option.selected-paid{border-color:rgba(242,199,107,.62);background:rgba(242,199,107,.1)}
+.audience-option.selected-paid input{accent-color:#f2c76b}
+.dashboard-admin .listing-form .btn-primary{color:#101710!important}
+.dashboard-admin .listing-form .audience-option.selected-paid{color:#f2d48e}
+.dashboard-admin .listing-form .audience-option.selected-free{color:#fff}
+.dashboard-paid .copy-source{border-color:rgba(242,199,107,.34);color:#f2d48e}
+.dashboard-admin .copy-source{border-color:rgba(85,217,139,.34);color:#8eeab1}
+.btn,.side-link,.admin-view-switch button,.faq-item>button,.text-action,.review-actions button,.nav-login,.mobile-menu,.lead-card,.panel,.auth-card{transition:transform .38s cubic-bezier(.2,.75,.25,1),box-shadow .38s cubic-bezier(.2,.75,.25,1),border-color .38s ease,background-color .38s ease,color .3s ease,opacity .38s ease}
+.btn:hover,.side-link:hover,.admin-view-switch button:hover{transform:translateY(-2px)}
+button:active,.btn:active,.side-link:active{transform:scale(.975)!important}
+.auth-card,.terms-card,.hero-content,.hero-art,.dash-content,.lead-card,.panel{animation:surface-enter .72s cubic-bezier(.18,.72,.22,1) both}
+@media(max-width:620px){.listing-form .audience-picker{grid-template-columns:1fr}.lead-card{gap:12px}}
