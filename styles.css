@@ -433,3 +433,115 @@ img, svg, video, canvas { max-width: 100%; }
 @media(prefers-reduced-motion:reduce) {
   .paid-labels .field-chip,.paid-labels .lead-category { animation:none !important; }
 }
+
+
+/* Listing surface treatment: colour the ENTIRE client message card, not its field labels. */
+.lead-card.free-labels {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  color:#111 !important;
+  background:#fff !important;
+  border:1px solid #fff !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.24),0 0 0 1px rgba(255,255,255,.22) !important;
+}
+.lead-card.paid-labels {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  color:#241704 !important;
+  background:linear-gradient(112deg,#c58b24 0%,#f2cd70 18%,#ffe9a6 34%,#d9a53b 52%,#f7d987 72%,#bd8120 100%) !important;
+  background-size:220% 100% !important;
+  border:1px solid #f3d17e !important;
+  box-shadow:0 12px 34px rgba(0,0,0,.25),0 0 24px rgba(230,180,66,.2),inset 0 1px 0 rgba(255,255,255,.58) !important;
+  animation:whole-card-gold-shine 5s ease-in-out infinite;
+}
+.lead-card.paid-labels:before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 20%,rgba(255,255,255,.04) 37%,rgba(255,255,255,.36) 48%,rgba(255,255,255,.05) 59%,transparent 76%);
+  background-size:220% 100%;
+  animation:whole-card-glint 4.2s ease-in-out infinite;
+}
+@keyframes whole-card-gold-shine {
+  0%,100% { background-position:100% 0; }
+  50% { background-position:0 0; }
+}
+@keyframes whole-card-glint {
+  0%,15% { background-position:130% 0; opacity:.45; }
+  65%,100% { background-position:-30% 0; opacity:.85; }
+}
+/* Remove the separate coloured chip treatment: field names stay neat and legible on the card. */
+.lead-card .field-chip,
+.lead-card.free-labels .field-chip,
+.lead-card.paid-labels .field-chip {
+  color:inherit !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  animation:none !important;
+  justify-content:flex-start !important;
+  padding:4px 0 !important;
+  min-height:0 !important;
+  font-size:10px !important;
+  letter-spacing:1px !important;
+  font-weight:900 !important;
+}
+.lead-card.free-labels .lead-card-top,
+.lead-card.free-labels .lead-field,
+.lead-card.paid-labels .lead-card-top,
+.lead-card.paid-labels .lead-field,
+.lead-card.free-labels .lead-actions,
+.lead-card.paid-labels .lead-actions {
+  color:inherit !important;
+}
+.lead-card.free-labels .lead-category,
+.lead-card.free-labels .lead-date,
+.lead-card.free-labels h3,
+.lead-card.free-labels p,
+.lead-card.free-labels .source-line,
+.lead-card.free-labels .source-line b,
+.lead-card.free-labels .source-username,
+.lead-card.free-labels .lead-payout b,
+.lead-card.free-labels .work-type-value,
+.lead-card.free-labels .text-action,
+.lead-card.free-labels .copy-source {
+  color:#111 !important;
+}
+.lead-card.paid-labels .lead-category,
+.lead-card.paid-labels .lead-date,
+.lead-card.paid-labels h3,
+.lead-card.paid-labels p,
+.lead-card.paid-labels .source-line,
+.lead-card.paid-labels .source-line b,
+.lead-card.paid-labels .source-username,
+.lead-card.paid-labels .lead-payout b,
+.lead-card.paid-labels .work-type-value,
+.lead-card.paid-labels .text-action,
+.lead-card.paid-labels .copy-source {
+  color:#241704 !important;
+}
+.lead-card.free-labels .lead-category,
+.lead-card.paid-labels .lead-category {
+  background:rgba(0,0,0,.08) !important;
+  border:1px solid rgba(0,0,0,.14) !important;
+  border-radius:7px;
+  padding:6px 9px;
+}
+.lead-card.free-labels .work-type-value,
+.lead-card.paid-labels .work-type-value,
+.lead-card.free-labels .copy-source,
+.lead-card.paid-labels .copy-source {
+  background:rgba(0,0,0,.07) !important;
+  border:1px solid rgba(0,0,0,.16) !important;
+}
+.lead-card.free-labels .source-line>svg,
+.lead-card.paid-labels .source-line>svg {
+  color:inherit !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .lead-card.paid-labels,.lead-card.paid-labels:before { animation:none !important; }
+}
