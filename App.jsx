@@ -155,7 +155,7 @@ export default function App() {
       isAdmin ? supabase.from('payment_requests').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
       supabase.from('member_profiles').select('*').eq('user_id',user.id).maybeSingle(),
       isAdmin ? supabase.from('member_profiles').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
-      !isAdmin ? supabase.from('member_access_control').select('user_id').eq('user_id',user.id).maybeSingle() : Promise.resolve({data:null})
+      !isAdmin ? supabase.from('member_access_control').select('user_id').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(error) throw error; return {data};}) : Promise.resolve({data:null})
     ]);
     if (!isAdmin && accessMarker) {
       await supabase.auth.signOut({scope:'local'});
