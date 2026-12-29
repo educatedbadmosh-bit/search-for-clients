@@ -182,49 +182,57 @@ export default function App() {
   }
 
   async function authenticate(e) {
-    e.preventDefault(); setNotice('');
+    e.preventDefault();
+    setNotice('');
+    if (busy) return;
     if (!accepted) return setNotice('Please accept the Terms & Conditions to continue.');
-    if (!isConfigured) return setNotice('Connect your Supabase project first. Add the two environment values from .env.example.');
-    if (authMode === 'signup') {
-      if (password.length < 6) return setNotice('Use a password with at least 6 characters.');
-      setBusy(true);
-      const {data,error} = await supabase.auth.signUp({email:email.trim(),password});
-      setBusy(false);
-      if (error) return setNotice(error.message);
-      if (!data.session) {
-        return setNotice('Account created, but Supabase is still requiring email confirmation. Disable Confirm email in Supabase Authentication settings, then try signing up again.');
-      }
-      setSession(data.session);
-      setNotice('');
-      setPage(data.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
-      return;
-    }
+    if (!isConfigured) return setNotice('Connect your Supabase project first. Add the two environment values from your deployment settings.');
+    if (!email.trim()) return setNotice('Enter your email address.');
+    if (password.length < 6) return setNotice('Use a password with at least 6 characters.');
 
     setBusy(true);
-    const {data,error} = await supabase.auth.signInWithPassword({email:email.trim(),password});
-    if (error) {
+    try {
+      if (authMode === 'signup') {
+        const {data,error} = await supabase.auth.signUp({email:email.trim(),password});
+        if (error) throw error;
+        if (!data.session) {
+          setNotice('Your account was created. Please verify your email using the confirmation link we sent, then log in to continue. If you do not see it, check your spam folder.');
+          return;
+        }
+        setSession(data.session);
+        setPage(data.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
+        setNotice('');
+        return;
+      }
+
+      const {data,error} = await supabase.auth.signInWithPassword({email:email.trim(),password});
+      if (error) throw error;
+      if (!data.session?.user) throw new Error('Login succeeded but no active session was returned. Please try again.');
+
+      setSession(data.session);
+      setNotice('');
+      if (data.session.user.email?.toLowerCase() === ADMIN_EMAIL) {
+        setPage('admin');
+      } else {
+        const {data:profile,error:profileError} = await supabase.from('member_profiles').select('*').eq('user_id',data.session.user.id).maybeSingle();
+        if (profileError) throw profileError;
+        setMemberProfile(profile || null);
+        const knownSoftware = ['Adobe Premiere Pro','Adobe After Effects','DaVinci Resolve','Final Cut Pro','CapCut','Filmora','Adobe Photoshop','Adobe Illustrator','Canva','Blender','VN Editor','Alight Motion'];
+        const savedSoftware = profile?.software?.[0] || '';
+        setOtherSoftware(savedSoftware && !knownSoftware.includes(savedSoftware) ? savedSoftware : '');
+        setPortfolioUrl(profile?.portfolio_url || '');
+        setOnboardingForm({
+          editing_types:profile?.editing_types || [],
+          experience:profile?.experience || '',
+          software:savedSoftware && knownSoftware.includes(savedSoftware) ? [savedSoftware] : savedSoftware ? ['Other'] : [],
+          short_review:profile?.short_review || ''
+        });
+        setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
+      }
+    } catch (error) {
+      setNotice(error?.message || 'We could not complete your request. Please try again.');
+    } finally {
       setBusy(false);
-      return setNotice(error.message);
-    }
-    setBusy(false);
-    setSession(data.session);
-    setNotice('');
-    if (data.session.user?.email?.toLowerCase() === ADMIN_EMAIL) {
-      setPage('admin');
-    } else {
-      const {data:profile} = await supabase.from('member_profiles').select('*').eq('user_id',data.session.user.id).maybeSingle();
-      setMemberProfile(profile || null);
-      const knownSoftware = ['Adobe Premiere Pro','Adobe After Effects','DaVinci Resolve','Final Cut Pro','CapCut','Filmora','Adobe Photoshop','Adobe Illustrator','Canva','Blender','VN Editor','Alight Motion'];
-      const savedSoftware = profile?.software?.[0] || '';
-      setOtherSoftware(savedSoftware && !knownSoftware.includes(savedSoftware) ? savedSoftware : '');
-      setPortfolioUrl(profile?.portfolio_url || '');
-      setOnboardingForm({
-        editing_types:profile?.editing_types || [],
-        experience:profile?.experience || '',
-        software:savedSoftware && knownSoftware.includes(savedSoftware) ? [savedSoftware] : savedSoftware ? ['Other'] : [],
-        short_review:profile?.short_review || ''
-      });
-      setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
     }
   }
 
@@ -254,27 +262,39 @@ export default function App() {
 
   async function submitOnboarding(e) {
     e.preventDefault();
+    setNotice('');
+    if (busy) return;
+    if (!user?.id) return setNotice('Your session has expired. Please log in again.');
     if (!onboardingForm.editing_types.length) return setNotice('Select at least one type of editing.');
     if (!onboardingForm.experience.trim()) return setNotice('Please add your editing experience.');
     if (!onboardingForm.software.length) return setNotice('Please select the editing software you use.');
     if (onboardingForm.software[0] === 'Other' && !otherSoftware.trim()) return setNotice('Please type the name of your editing software.');
     if (!onboardingForm.short_review.trim()) return setNotice('Please write a short review.');
     if (portfolioUrl.trim() && !/^https?:\/\//i.test(portfolioUrl.trim())) return setNotice('Portfolio link must start with https:// or http://.');
-    setBusy(true); setNotice('');
-    const software = onboardingForm.software[0] === 'Other' ? [otherSoftware.trim()] : onboardingForm.software;
-    const {data,error} = await supabase.from('member_profiles').update({
-      editing_types:onboardingForm.editing_types,
-      experience:onboardingForm.experience.trim(),
-      software,
-      short_review:onboardingForm.short_review.trim(),
-      portfolio_url:portfolioUrl.trim() || null,
-      onboarding_completed:true,
-      last_seen_at:new Date().toISOString()
-    }).eq('user_id',user.id).select('*').single();
-    setBusy(false);
-    if (error) return setNotice(error.message);
-    setMemberProfile(data); setPage('dashboard');
-    setNotice('Your editor profile has been submitted. Welcome to your dashboard!');
+    setBusy(true);
+    try {
+      const software = onboardingForm.software[0] === 'Other' ? [otherSoftware.trim()] : onboardingForm.software;
+      // New signups may not have a profile row yet, so upsert creates it.
+      const {data,error} = await supabase.from('member_profiles').upsert({
+        user_id:user.id,
+        email:user.email || null,
+        editing_types:onboardingForm.editing_types,
+        experience:onboardingForm.experience.trim(),
+        software,
+        short_review:onboardingForm.short_review.trim(),
+        portfolio_url:portfolioUrl.trim() || null,
+        onboarding_completed:true,
+        last_seen_at:new Date().toISOString()
+      },{onConflict:'user_id'}).select('*').single();
+      if (error) throw error;
+      setMemberProfile(data);
+      setPage('dashboard');
+      setNotice('Your editor profile has been submitted. Welcome to your dashboard!');
+    } catch (error) {
+      setNotice(error?.message || 'We could not submit your profile. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function forceLogoutMember(member) {
