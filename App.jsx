@@ -198,6 +198,7 @@ export default function App() {
     if (password.length < 6) return setNotice('Use a password with at least 6 characters.');
 
     setBusy(true);
+    let authenticatedUser = null;
     try {
       if (authMode === 'signup') {
         const {data,error} = await supabase.auth.signUp({email:email.trim(),password});
@@ -206,8 +207,9 @@ export default function App() {
           setNotice('Your account was created. Please verify your email using the confirmation link we sent, then log in to continue. If you do not see it, check your spam folder.');
           return;
         }
+        authenticatedUser = data.session.user;
         setSession(data.session);
-        setPage(data.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
+        setPage(authenticatedUser?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
         setNotice('');
         return;
       }
@@ -216,34 +218,42 @@ export default function App() {
       if (error) throw error;
       if (!data.session?.user) throw new Error('Login succeeded but no active session was returned. Please try again.');
 
+      authenticatedUser = data.session.user;
       setSession(data.session);
       setNotice('');
-      if (data.session.user.email?.toLowerCase() === ADMIN_EMAIL) {
+      if (authenticatedUser.email?.toLowerCase() === ADMIN_EMAIL) {
         setPage('admin');
-      } else {
-        const {data:profile,error:profileError} = await supabase.from('member_profiles').select('*').eq('user_id',data.session.user.id).maybeSingle();
-        if (profileError) throw profileError;
-        setMemberProfile(profile || null);
-        const knownSoftware = ['Adobe Premiere Pro','Adobe After Effects','DaVinci Resolve','Final Cut Pro','CapCut','Filmora','Adobe Photoshop','Adobe Illustrator','Canva','Blender','VN Editor','Alight Motion'];
-        const savedSoftware = profile?.software?.[0] || '';
-        setOtherSoftware(savedSoftware && !knownSoftware.includes(savedSoftware) ? savedSoftware : '');
-        setPortfolioUrl(profile?.portfolio_url || '');
-        setOnboardingForm({
-          editing_types:profile?.editing_types || [],
-          experience:profile?.experience || '',
-          software:savedSoftware && knownSoftware.includes(savedSoftware) ? [savedSoftware] : savedSoftware ? ['Other'] : [],
-          short_review:profile?.short_review || ''
-        });
-        setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
-        if (profile?.onboarding_completed) setShowPremiumPrompt(true);
+        return;
       }
+
+      // Select a visible member page before loading profile details. A profile
+      // read failure must never leave an authenticated user on the hidden auth route.
+      setPage('dashboard');
+      const {data:profile,error:profileError} = await supabase.from('member_profiles').select('*').eq('user_id',authenticatedUser.id).maybeSingle();
+      if (profileError) {
+        setNotice('You are logged in, but we could not load your profile details. Your dashboard is open; please refresh in a moment.');
+        return;
+      }
+      setMemberProfile(profile || null);
+      const knownSoftware = ['Adobe Premiere Pro','Adobe After Effects','DaVinci Resolve','Final Cut Pro','CapCut','Filmora','Adobe Photoshop','Adobe Illustrator','Canva','Blender','VN Editor','Alight Motion'];
+      const savedSoftware = profile?.software?.[0] || '';
+      setOtherSoftware(savedSoftware && !knownSoftware.includes(savedSoftware) ? savedSoftware : '');
+      setPortfolioUrl(profile?.portfolio_url || '');
+      setOnboardingForm({
+        editing_types:profile?.editing_types || [],
+        experience:profile?.experience || '',
+        software:savedSoftware && knownSoftware.includes(savedSoftware) ? [savedSoftware] : savedSoftware ? ['Other'] : [],
+        short_review:profile?.short_review || ''
+      });
+      setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
+      if (profile?.onboarding_completed) setShowPremiumPrompt(true);
     } catch (error) {
+      if (authenticatedUser) setPage('dashboard');
       setNotice(error?.message || 'We could not complete your request. Please try again.');
     } finally {
       setBusy(false);
     }
   }
-
   async function sendPasswordReset() {
     setNotice('');
     if (!email.trim()) return setNotice('Enter your account email first.');
