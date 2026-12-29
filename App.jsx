@@ -90,6 +90,7 @@ export default function App() {
   const [otherSoftware,setOtherSoftware] = useState('');
   const [portfolioUrl,setPortfolioUrl] = useState('');
   const [menuOpen,setMenuOpen] = useState(false);
+  const [onboardingSubmitting,setOnboardingSubmitting] = useState(false);
   const [showPremiumPrompt,setShowPremiumPrompt] = useState(false);
 
   const user = session?.user;
@@ -100,16 +101,21 @@ export default function App() {
 
   useEffect(() => {
     if (!isConfigured) return;
-    supabase.auth.getSession().then(({data}) => {
+    supabase.auth.getSession().then(({data,error}) => {
       if (recoveryHandled.current) return;
+      if (error) { setNotice('Could not restore your login session. Please log in again.'); return; }
       setSession(data.session);
-      if (data.session) setPage(data.session.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
+      if (data.session?.user?.email?.toLowerCase() === ADMIN_EMAIL) setPage('admin');
+      else if (!data.session) setPage('home');
+      // For regular members, loadDashboard checks their saved profile and selects
+      // onboarding or dashboard. Do not force every login into onboarding here.
     });
     const {data:{subscription:authSub}} = supabase.auth.onAuthStateChange((event,next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') { recoveryHandled.current = true; setSession(null); setPage('reset-password'); }
-      else if (next) setPage(next.user?.email?.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'onboarding');
-      else setPage('home');
+      else if (next?.user?.email?.toLowerCase() === ADMIN_EMAIL) setPage('admin');
+      else if (!next) setPage('home');
+      // Keep the route selected by authenticate/loadDashboard for normal members.
     });
     return () => authSub.unsubscribe();
   }, []);
@@ -264,19 +270,20 @@ export default function App() {
 
   async function submitOnboarding(e) {
     e.preventDefault();
+    if (onboardingSubmitting) return;
     setNotice('');
-    if (busy) return;
     if (!user?.id) return setNotice('Your session has expired. Please log in again.');
     if (!onboardingForm.editing_types.length) return setNotice('Select at least one type of editing.');
     if (!onboardingForm.experience.trim()) return setNotice('Please add your editing experience.');
     if (!onboardingForm.software.length) return setNotice('Please select the editing software you use.');
     if (onboardingForm.software[0] === 'Other' && !otherSoftware.trim()) return setNotice('Please type the name of your editing software.');
     if (!onboardingForm.short_review.trim()) return setNotice('Please write a short review.');
-    if (portfolioUrl.trim() && !/^https?:\/\//i.test(portfolioUrl.trim())) return setNotice('Portfolio link must start with https:// or http://.');
-    setBusy(true);
+    if (portfolioUrl.trim() && !/^https?:\\/\\//i.test(portfolioUrl.trim())) return setNotice('Portfolio link must start with https:// or http://.');
+    setOnboardingSubmitting(true);
     try {
+      const {data:{session:activeSession},error:sessionError}=await supabase.auth.getSession();
+      if(sessionError||!activeSession?.user?.id||activeSession.user.id!==user.id) throw new Error('Your login session is no longer active. Please log in again.');
       const software = onboardingForm.software[0] === 'Other' ? [otherSoftware.trim()] : onboardingForm.software;
-      // New signups may not have a profile row yet, so upsert creates it.
       const {data,error} = await supabase.from('member_profiles').upsert({
         user_id:user.id,
         email:user.email || null,
@@ -295,7 +302,7 @@ export default function App() {
     } catch (error) {
       setNotice(error?.message || 'We could not submit your profile. Please try again.');
     } finally {
-      setBusy(false);
+      setOnboardingSubmitting(false);
     }
   }
 
@@ -458,7 +465,7 @@ export default function App() {
         {onboardingForm.software[0]==='Other'&&<label className="onboarding-label">Enter your editing software<input required value={otherSoftware} onChange={e=>setOtherSoftware(e.target.value)} placeholder="Type the software name"/></label>}
         <label className="onboarding-label about-yourself-label">Tell us about yourself<textarea className="onboarding-about" rows="5" required maxLength="700" value={onboardingForm.short_review} onChange={e=>setOnboardingForm({...onboardingForm,short_review:e.target.value})} placeholder="Introduce yourself, describe the editing work you have done, and share anything else you'd like us to know…"/></label>
         <label className="onboarding-label">Portfolio link <span className="portfolio-optional">(Optional)</span><input type="url" value={portfolioUrl} onChange={e=>setPortfolioUrl(e.target.value)} placeholder="https://your-portfolio.com"/></label>
-        <Notice>{notice}</Notice><button className="btn btn-primary full onboarding-submit" disabled={busy}>{busy?'Submitting…':'Submit'} <ArrowUpRight size={17}/></button>
+        <Notice>{notice}</Notice><button type="submit" className={`btn btn-primary full onboarding-submit ${onboardingSubmitting?'is-submitting':''}`} disabled={onboardingSubmitting}>{onboardingSubmitting?<><span className="onboarding-submit-spinner" aria-hidden="true"></span> Submitting…</>:'Submit'} {!onboardingSubmitting&&<ArrowUpRight size={17}/>}</button>
       </form></section></section>}
 
       {page==='premium-members'&&adminWorkspace&&<section className="members-page premium-members-page">
