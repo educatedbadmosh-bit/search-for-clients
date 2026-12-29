@@ -536,14 +536,32 @@ function PremiumCheckoutPage({onBack,isLoggedIn,onLogin,createOrder,verifyOrder}
   const [confirmed,setConfirmed] = useState(false);
 
   async function generateOrder() {
-    setLoading(true); setError(''); setPaymentState('creating'); setOrder(null); setConfirmed(false);
+    if (loading) return;
+    setLoading(true);
+    setError('');
+    setPaymentState('creating');
+    setOrder(null);
+    setConfirmed(false);
+    let timeoutId;
     try {
-      const created = await createOrder();
-      setOrder(created); setPaymentState('pending');
+      const timeout = new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error('Payment server did not respond within 20 seconds. The order request may be stuck between the website and FamGateway. Please try again; if it repeats, contact support with this message.')), 20000);
+      });
+      const created = await Promise.race([createOrder(), timeout]);
+      if (!created?.order_id || !created?.qr_url || !created?.checkout_url) {
+        throw new Error('FamGateway response is missing the order ID, QR image, or checkout link.');
+      }
+      setOrder(created);
+      setPaymentState('pending');
     } catch (e) {
-      setError(e.message || 'Unable to create a FamGateway order.'); setPaymentState('error');
-    } finally { setLoading(false); }
+      setError(e?.message || 'Unable to create a FamGateway order.');
+      setPaymentState('error');
+    } finally {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      setLoading(false);
+    }
   }
+
 
   useEffect(() => {
     if (isLoggedIn && paymentState==='idle') generateOrder();
