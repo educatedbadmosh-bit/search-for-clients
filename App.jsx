@@ -148,44 +148,56 @@ export default function App() {
   }, [user?.id,isAdmin]);
 
   async function loadDashboard() {
-    const [{data:sub},{data:leadData},{data:reportData},{data:paymentData},{data:profile},{data:memberData},{data:accessMarker}] = await Promise.all([
-      supabase.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle(),
-      supabase.from('client_leads').select('*').order('created_at',{ascending:false}),
-      isAdmin ? supabase.from('scam_reports').select('*, client_leads(client_name, audience)').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
-      isAdmin ? supabase.from('payment_requests').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
-      supabase.from('member_profiles').select('*').eq('user_id',user.id).maybeSingle(),
-      isAdmin ? supabase.from('member_profiles').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
-      !isAdmin ? supabase.from('member_access_control').select('user_id').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(error) throw error; return {data};}) : Promise.resolve({data:null})
-    ]);
-    if (!isAdmin && accessMarker) {
-      await supabase.auth.signOut({scope:'local'});
-      setSession(null); setPage('home');
-      setNotice('This account session was ended by the administrator.');
-      return;
-    }
-    setSubscription(sub || null);
-    setLeads(leadData || []);
-    setMemberProfile(profile || null);
-    if (isAdmin) {
-      setMembers(memberData || []);
-      const {data:allSubscriptions}=await supabase.from('subscriptions').select('user_id,status,ends_at');
-      setMemberSubscriptions(allSubscriptions || []);
-    }
-    else if (!profile?.onboarding_completed && !['reset-password','terms','dashboard'].includes(page)) setPage('onboarding');
-    else if (profile?.onboarding_completed && !['reset-password','terms','subscription','dashboard'].includes(page)) setPage('dashboard');
-    const reportsWithEvidence = await Promise.all((reportData || []).map(async report => {
-      const evidence = await Promise.all((report.evidence_paths || []).map(async path => {
-        const {data} = await supabase.storage.from('scam-evidence').createSignedUrl(path, 3600);
-        return data?.signedUrl || null;
+    try {
+      const [{data:sub},{data:leadData},{data:reportData},{data:paymentData},{data:profile},{data:memberData},{data:accessMarker}] = await Promise.all([
+        supabase.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle(),
+        supabase.from('client_leads').select('*').order('created_at',{ascending:false}),
+        isAdmin ? supabase.from('scam_reports').select('*, client_leads(client_name, audience)').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+        isAdmin ? supabase.from('payment_requests').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+        supabase.from('member_profiles').select('*').eq('user_id',user.id).maybeSingle(),
+        isAdmin ? supabase.from('member_profiles').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+        !isAdmin ? supabase.from('member_access_control').select('user_id').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(error) throw error; return {data};}) : Promise.resolve({data:null})
+      ]);
+      if (!isAdmin && accessMarker) {
+        await supabase.auth.signOut({scope:'local'});
+        setSession(null); setPage('home');
+        setNotice('This account session was ended by the administrator.');
+        return;
+      }
+      setSubscription(sub || null);
+      setLeads(leadData || []);
+      setMemberProfile(profile || null);
+      if (isAdmin) {
+        setMembers(memberData || []);
+        const {data:allSubscriptions}=await supabase.from('subscriptions').select('user_id,status,ends_at');
+        setMemberSubscriptions(allSubscriptions || []);
+      }
+      else if (!profile?.onboarding_completed && !['reset-password','terms','dashboard'].includes(page)) setPage('onboarding');
+      else if (profile?.onboarding_completed && !['reset-password','terms','subscription','dashboard'].includes(page)) setPage('dashboard');
+      const reportsWithEvidence = await Promise.all((reportData || []).map(async report => {
+        const evidence = await Promise.all((report.evidence_paths || []).map(async path => {
+          const {data} = await supabase.storage.from('scam-evidence').createSignedUrl(path, 3600);
+          return data?.signedUrl || null;
+        }));
+        return {...report, evidenceUrls:evidence.filter(Boolean)};
       }));
-      return {...report, evidenceUrls:evidence.filter(Boolean)};
-    }));
-    const paymentsWithProof = await Promise.all((paymentData || []).map(async payment => {
-      const {data} = await supabase.storage.from('payment-proofs').createSignedUrl(payment.proof_path, 3600);
-      return {...payment, proofUrl:data?.signedUrl || null};
-    }));
-    setReports(reportsWithEvidence);
-    setPayments(paymentsWithProof);
+      const paymentsWithProof = await Promise.all((paymentData || []).map(async payment => {
+        const {data} = await supabase.storage.from('payment-proofs').createSignedUrl(payment.proof_path, 3600);
+        return {...payment, proofUrl:data?.signedUrl || null};
+      }));
+      setReports(reportsWithEvidence);
+      setPayments(paymentsWithProof);
+    }
+  
+    } catch (error) {
+      console.error('Dashboard loading failed:', error);
+      // Keep authenticated members on a usable workspace if a secondary
+      // dashboard query (for example access-control or listing data) fails.
+      if (user?.id) {
+        setPage(current => ['reset-password','terms','subscription','onboarding'].includes(current) ? current : 'dashboard');
+        setNotice('You are logged in, but some dashboard data could not be loaded. Please refresh the page.');
+      }
+    }
   }
 
   async function authenticate(e) {
