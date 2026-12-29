@@ -171,8 +171,8 @@ export default function App() {
       const {data:allSubscriptions}=await supabase.from('subscriptions').select('user_id,status,ends_at');
       setMemberSubscriptions(allSubscriptions || []);
     }
-    else if (!profile?.onboarding_completed && page !== 'reset-password') setPage('onboarding');
-    else if (profile?.onboarding_completed && page === 'onboarding') setPage('dashboard');
+    else if (!profile?.onboarding_completed && !['reset-password','terms','dashboard'].includes(page)) setPage('onboarding');
+    else if (profile?.onboarding_completed && !['reset-password','terms','subscription','dashboard'].includes(page)) setPage('dashboard');
     const reportsWithEvidence = await Promise.all((reportData || []).map(async report => {
       const evidence = await Promise.all((report.evidence_paths || []).map(async path => {
         const {data} = await supabase.storage.from('scam-evidence').createSignedUrl(path, 3600);
