@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search, ArrowUpRight, Menu, X, Sparkles, ShieldCheck, CircleHelp, LogIn, Copy,
   LayoutDashboard, Bell, LogOut, Plus, Trash2, Check, XCircle, ImagePlus,
-  Flag, MessageCircle, CreditCard, Clock3, Users, ChevronRight, Send, Youtube, Instagram, Mail, Globe
+  Flag, MessageCircle, CreditCard, Clock3, Users, ChevronLeft, ChevronRight, Send, Youtube, Instagram, Mail, Globe
 } from 'lucide-react';
 import { supabase, isConfigured } from './supabase';
 
