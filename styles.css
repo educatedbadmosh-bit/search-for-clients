@@ -1751,3 +1751,16 @@ button.plan-card:hover{transform:translateY(-4px);border-color:rgba(230,190,100,
   .dash-user .status-pill{font-size:6.5px;padding:5px 6px}
   .dash-user .top-logout{padding:7px!important}
 }
+
+
+/* Premium member directory and QR save controls */
+.premium-members-page{width:100%;max-width:1180px;margin:0 auto;align-self:center}
+.premium-member-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+.premium-member-table{width:100%;border-collapse:collapse;min-width:620px;text-align:left}
+.premium-member-table th,.premium-member-table td{padding:17px 20px;border-bottom:1px solid var(--line);vertical-align:middle}
+.premium-member-table th{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.premium-member-table td{font-size:14px;color:#eef0fa}
+.premium-member-table tbody tr:last-child td{border-bottom:0}
+.premium-member-table td a{color:var(--purple);display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.save-payment-qr{margin-top:12px;gap:8px}
+@media(max-width:760px){.premium-members-page{padding:0 2px}.premium-member-table th,.premium-member-table td{padding:14px 12px}.save-payment-qr{min-height:46px}}
