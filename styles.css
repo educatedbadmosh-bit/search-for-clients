@@ -1764,3 +1764,6 @@ button.plan-card:hover{transform:translateY(-4px);border-color:rgba(230,190,100,
 .premium-member-table td a{color:var(--purple);display:inline-flex;align-items:center;gap:5px;font-weight:700}
 .save-payment-qr{margin-top:12px;gap:8px}
 @media(max-width:760px){.premium-members-page{padding:0 2px}.premium-member-table th,.premium-member-table td{padding:14px 12px}.save-payment-qr{min-height:46px}}
+
+/* Primary mobile UPI intent action */
+.checkout-upi-link{display:flex!important;align-items:center;justify-content:center;gap:9px;margin-top:10px;text-align:center}
