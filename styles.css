@@ -1690,3 +1690,64 @@ button.plan-card:hover{transform:translateY(-4px);border-color:rgba(230,190,100,
   .dash-user .status-pill{font-size:6.5px;padding:5px 6px}
   .top-logout{padding:7px!important}
 }
+
+
+/* Shared brand row, plan access indicator and previous-page navigation. */
+.global-brand{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:7px!important;
+  line-height:normal!important;
+}
+.global-brand-row{display:flex;align-items:center;gap:10px;min-height:36px}
+.global-access-label{
+  display:inline-flex;align-items:center;justify-content:center;min-height:25px;
+  padding:0 10px;border:1px solid rgba(120,153,220,.32);border-radius:7px;
+  background:linear-gradient(120deg,rgba(89,130,207,.17),rgba(89,130,207,.08));
+  color:#c4d7ff;font-size:8px;font-weight:900;letter-spacing:1.05px;white-space:nowrap;
+}
+.global-access-label.global-access-premium{
+  color:#ffe5a4;border-color:rgba(226,184,91,.72);
+  background:linear-gradient(110deg,#76501b,#d7ad51 35%,#fff0b8 52%,#a67527 75%,#593d18);
+  background-size:220% 100%;box-shadow:0 0 12px rgba(226,184,91,.26),inset 0 1px rgba(255,255,255,.42);
+  text-shadow:0 1px 4px rgba(45,28,0,.8);animation:premium-label-shine 3.5s linear infinite;
+}
+.global-back-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:25px;
+  width:max-content;padding:3px 9px 3px 6px;border:1px solid rgba(169,154,255,.23);
+  border-radius:7px;color:#c9c4e8;background:rgba(16,20,39,.88);font-size:10px;font-weight:700;
+  cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);
+}
+.global-back-button:hover{border-color:rgba(169,154,255,.55);color:#fff;background:rgba(120,104,210,.16)}
+
+/* Keep the plan badge, email initial and logout button on one horizontal line. */
+.dash-top{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+.dash-user{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:11px}
+.dash-user .status-pill{white-space:nowrap}
+.dash-user .user-avatar{flex:0 0 31px}
+.dash-user .top-logout{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.version-card{flex:0 0 auto}
+
+@media(max-width:620px){
+  .global-brand{top:12px!important;left:12px!important;gap:5px!important}
+  .global-brand-row{gap:7px;min-height:32px}
+  .global-brand .brand-logo-wrap{width:31px;height:31px;min-width:31px;max-width:31px;flex-basis:31px}
+  .global-access-label{min-height:23px;padding:0 7px;font-size:7px;letter-spacing:.75px}
+  .global-back-button{min-height:23px;font-size:9px;padding:2px 7px 2px 5px}
+  .dash-top{
+    min-height:82px!important;height:auto!important;padding:10px 12px 10px 175px!important;
+    justify-content:flex-end!important;gap:8px;
+  }
+  .dash-user{gap:7px!important}
+  .dash-user .status-pill{font-size:7px;padding:6px 7px;letter-spacing:.55px}
+  .dash-user .user-avatar{width:29px;height:29px;flex-basis:29px;font-size:11px}
+  .dash-user .top-logout{padding:8px 9px!important;font-size:10px!important}
+  .dash-content{padding-top:25px!important}
+}
+@media(max-width:390px){
+  .dash-top{padding-left:155px!important}
+  .dash-user{gap:5px!important}
+  .dash-user .status-pill{font-size:6.5px;padding:5px 6px}
+  .dash-user .top-logout{padding:7px!important}
+}
