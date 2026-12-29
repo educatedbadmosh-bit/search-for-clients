@@ -187,7 +187,6 @@ export default function App() {
       }));
       setReports(reportsWithEvidence);
       setPayments(paymentsWithProof);
-    }
   
     } catch (error) {
       console.error('Dashboard loading failed:', error);
