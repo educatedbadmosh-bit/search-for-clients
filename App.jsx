@@ -90,6 +90,7 @@ export default function App() {
   const [otherSoftware,setOtherSoftware] = useState('');
   const [portfolioUrl,setPortfolioUrl] = useState('');
   const [menuOpen,setMenuOpen] = useState(false);
+  const [showPremiumPrompt,setShowPremiumPrompt] = useState(false);
 
   const user = session?.user;
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL;
@@ -228,6 +229,7 @@ export default function App() {
           short_review:profile?.short_review || ''
         });
         setPage(profile?.onboarding_completed ? 'dashboard' : 'onboarding');
+        if (profile?.onboarding_completed) setShowPremiumPrompt(true);
       }
     } catch (error) {
       setNotice(error?.message || 'We could not complete your request. Please try again.');
@@ -422,9 +424,10 @@ export default function App() {
     <div className="global-brand">
       <div className="global-brand-row">
         <button type="button" className="global-brand-trigger" aria-label="Open navigation menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}><Brand/></button>
-        {user&&<span className={`global-access-label ${paid?'global-access-premium':''}`}>{adminWorkspace?'ADMIN':paid?'PREMIUM ACCESS':'FREE VERSION'}</span>}
+
       </div>
       {page!=='home'&&<button type="button" className="global-back-button" onClick={goBackToPreviousPage}><ChevronLeft size={13}/> Back</button>}
+      {showPremiumPrompt&&user&&!isAdmin&&!paid&&page==='dashboard'&&<div className="premium-prompt-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setShowPremiumPrompt(false);}}><section className="premium-prompt-card" role="dialog" aria-modal="true" aria-labelledby="premium-prompt-title"><button type="button" className="premium-prompt-close" aria-label="Close Premium offer" onClick={()=>setShowPremiumPrompt(false)}><X size={19}/></button><div className="premium-prompt-kicker"><Sparkles size={14}/> PREMIUM MEMBERSHIP</div><div className="premium-prompt-price">₹49 <small>/ month</small></div><h2 id="premium-prompt-title">Go Premium<span>.</span></h2><p className="premium-prompt-copy">Get access to client opportunities earlier than Free members.</p><ul><li><Check size={15}/> 15 client opportunities every month</li><li><Check size={15}/> Earlier access to new client listings</li><li><Check size={15}/> Full client source details</li><li><Check size={15}/> All Free Plan features included</li></ul><button type="button" className="premium-prompt-cta" onClick={()=>{setShowPremiumPrompt(false);setPage('subscription');}}>Go Premium for ₹49 <ArrowUpRight size={16}/></button><small className="premium-prompt-footnote">One-month membership · Cancel by not renewing</small></section></div>}
       {menuOpen&&<><button className="brand-menu-backdrop" aria-label="Close menu" onClick={()=>setMenuOpen(false)}></button><nav className="brand-menu" aria-label="Workspace navigation">
         {isAdmin?<><div className="brand-menu-label">ADMIN WORKSPACE</div>
           <button onClick={()=>{setAdminView('admin');setPage('admin');setMenuOpen(false)}}><ShieldCheck size={16}/> Admin Dashboard</button>
