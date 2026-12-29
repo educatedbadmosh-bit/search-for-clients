@@ -9,6 +9,16 @@ import { supabase, isConfigured } from './supabase';
 const ADMIN_EMAIL = 'educatedbadmosh@gmail.com';
 const money = n => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
+// Prevent mobile browsers with interrupted network requests from leaving
+// authentication and checkout controls spinning indefinitely.
+function withRequestTimeout(promise, label, milliseconds = 15000) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error(label)), milliseconds);
+  });
+  return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timer));
+}
+
 function Brand({small=false}) {
   return <a className={`brand ${small?'brand-small':''}`} href="#" aria-label="Search for Clients"><span className="brand-logo-wrap"><img className="brand-logo" src="https://drive.google.com/thumbnail?id=1muiX2F9R6jwb-8EqxU0fltBXrb6qkMCV&sz=w2000" alt="Search for Clients logo" /></span></a>;
 }
@@ -212,7 +222,7 @@ export default function App() {
     let authenticatedUser = null;
     try {
       if (authMode === 'signup') {
-        const {data,error} = await supabase.auth.signUp({email:email.trim(),password});
+        const {data,error} = await withRequestTimeout(supabase.auth.signUp({email:email.trim(),password}), 'Sign-up request timed out on this device. Check your connection, then try Chrome Incognito or switch networks.');
         if (error) throw error;
         if (!data.session) {
           setNotice('Your account was created. Please verify your email using the confirmation link we sent, then log in to continue. If you do not see it, check your spam folder.');
@@ -225,7 +235,7 @@ export default function App() {
         return;
       }
 
-      const {data,error} = await supabase.auth.signInWithPassword({email:email.trim(),password});
+      const {data,error} = await withRequestTimeout(supabase.auth.signInWithPassword({email:email.trim(),password}), 'Login request timed out on this device. Check your connection, disable VPN or Private DNS temporarily, and try again.');
       if (error) throw error;
       if (!data.session?.user) throw new Error('Login succeeded but no active session was returned. Please try again.');
 
@@ -240,7 +250,7 @@ export default function App() {
       // Select a visible member page before loading profile details. A profile
       // read failure must never leave an authenticated user on the hidden auth route.
       setPage('dashboard');
-      const {data:profile,error:profileError} = await supabase.from('member_profiles').select('*').eq('user_id',authenticatedUser.id).maybeSingle();
+      const {data:profile,error:profileError} = await withRequestTimeout(supabase.from('member_profiles').select('*').eq('user_id',authenticatedUser.id).maybeSingle(), 'Your login worked, but loading your profile timed out. Your dashboard is open; refresh and try again.');
       if (profileError) {
         setNotice('You are logged in, but we could not load your profile details. Your dashboard is open; please refresh in a moment.');
         return;
@@ -415,7 +425,7 @@ export default function App() {
 
   async function createFamGatewayOrder() {
     if (!user) { setAuthMode('signup'); setPage('auth'); return null; }
-    const {data,error} = await supabase.functions.invoke('famgateway-payments',{body:{action:'create'}});
+    const {data,error} = await withRequestTimeout(supabase.functions.invoke('famgateway-payments',{body:{action:'create'}}), 'Payment request timed out from this device. Switch networks or try Chrome Incognito.');
     if (error) throw new Error(error.message || 'Could not create payment order.');
     if (!data?.order_id || !data?.qr_url || !data?.checkout_url) throw new Error(data?.error || 'FamGateway did not return a valid QR checkout.');
     return data;
