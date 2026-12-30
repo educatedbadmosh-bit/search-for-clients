@@ -1793,3 +1793,7 @@ button.plan-card:hover{transform:translateY(-4px);border-color:rgba(230,190,100,
 .plan-disclaimer{display:flex;align-items:flex-start;gap:7px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(255,255,255,.09);font-size:10px;line-height:1.45;font-weight:600;color:#aeb8cc}
 .plan-disclaimer span{flex:0 0 auto;color:#e5c477;font-size:12px;line-height:1.2}
 button.plan-card .plan-disclaimer{width:100%;text-align:left}
+
+
+/* Keep decorative auth glow layers from intercepting mobile taps. */
+.auth-decoration{pointer-events:none!important;z-index:0!important}.auth-card{z-index:1!important;pointer-events:auto!important}.auth-card button,.auth-card input{pointer-events:auto;touch-action:manipulation}.auth-card .btn-primary{position:relative;z-index:2;cursor:pointer}
