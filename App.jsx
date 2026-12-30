@@ -146,6 +146,15 @@ export default function App() {
 
   useEffect(() => {
     if (!user || isAdmin) return;
+    const channel = supabase.channel('member-subscription-' + user.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'subscriptions',filter:'user_id=eq.'+user.id},async () => {
+        const {data,error}=await supabase.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle();
+        if (!error) setSubscription(data || null);
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id,isAdmin]);
+  useEffect(() => {
+    if (!user || isAdmin) return;
     const channel = supabase.channel('member-access-' + user.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'member_access_control',filter:'user_id=eq.'+user.id},async payload => {
         if (payload.eventType === 'DELETE') return;
@@ -605,7 +614,7 @@ export default function App() {
           <button onClick={()=>{setAdminView('free');setPage('dashboard');setMenuOpen(false)}}><LayoutDashboard size={16}/> Free User Column</button>
           <button onClick={()=>{setAdminView('paid');setPage('dashboard');setMenuOpen(false)}}><Sparkles size={16}/> Paid User Column</button>
           <button onClick={()=>{setAdminView('admin');setPage('members');setMenuOpen(false)}}><Users size={16}/> Members</button>
-          <button onClick={()=>{setAdminView('admin');setPage('premium-members');setMenuOpen(false)}}><Sparkles size={16}/> Premium Members</button>
+          <button onClick={()=>{setAdminView('admin');setPage('premium');setMenuOpen(false);loadAdminAccounts()}}><Sparkles size={16}/> Premium Access</button>
         </>:<>
           <div className="brand-menu-label">WORKSPACE</div>
           <button onClick={()=>{setPage('dashboard');setMenuOpen(false)}}><LayoutDashboard size={16}/> My screen</button>
