@@ -289,7 +289,7 @@ export default function App() {
     setBusy(true);
     try {
       const {data,error} = await withRequestTimeout(
-        supabase.auth.verifyOtp({email:email.trim(),token,type:'email'}),
+        supabase.auth.verifyOtp({email:email.trim(),token,type:'signup'}),
         'Verification timed out. Check your connection and try again.'
       );
       if (error) throw error;
