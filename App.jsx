@@ -53,6 +53,7 @@ function ThemedSelect({value,onChange,placeholder,options}) {
 
 export default function App() {
   const [session,setSession] = useState(null);
+  const [authReady,setAuthReady] = useState(false);
   const recoveryHandled = useRef(false);
   const [page,setPage] = useState('home');
   const pageHistory = useRef([]);
@@ -120,22 +121,25 @@ export default function App() {
   const adminWorkspace = isAdmin && adminView === 'admin';
 
   useEffect(() => {
-    if (!isConfigured) return;
-    supabase.auth.getSession().then(({data,error}) => {
-      if (recoveryHandled.current) return;
-      if (error) { setNotice('Could not restore your login session. Please log in again.'); return; }
-      setSession(data.session);
-      if (data.session?.user?.email?.toLowerCase() === ADMIN_EMAIL) setPage('admin');
-      else if (!data.session) setPage('home');
-      // For regular members, loadDashboard checks their saved profile and selects
-      // onboarding or dashboard. Do not force every login into onboarding here.
-    });
+    if (!isConfigured) { setAuthReady(true); return; }
+    // Supabase emits INITIAL_SESSION only after it has restored its persisted
+    // localStorage session. Use that event as the single source of truth so a
+    // refresh cannot race getSession() against the auth listener.
     const {data:{subscription:authSub}} = supabase.auth.onAuthStateChange((event,next) => {
-      setSession(next);
-      if (event === 'PASSWORD_RECOVERY') { recoveryHandled.current = true; setSession(null); setPage('reset-password'); }
-      else if (next?.user?.email?.toLowerCase() === ADMIN_EMAIL) setPage('admin');
-      else if (!next) setPage('home');
-      // Keep the route selected by authenticate/loadDashboard for normal members.
+      if (event === 'PASSWORD_RECOVERY') {
+        recoveryHandled.current = true;
+        setSession(null);
+        setPage('reset-password');
+      } else {
+        setSession(next);
+        if (next?.user?.email?.toLowerCase() === ADMIN_EMAIL) setPage('admin');
+        else if (next?.user) {
+          setPage(current => ['reset-password','terms','subscription'].includes(current) ? current : 'dashboard');
+        } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') {
+          setPage('home');
+        }
+      }
+      setAuthReady(true);
     });
     return () => authSub.unsubscribe();
   }, []);
@@ -244,6 +248,17 @@ export default function App() {
     let authenticatedUser = null;
     try {
       if (authMode === 'signup') {
+        const {data:accountCheck,error:checkError} = await withRequestTimeout(
+          supabase.functions.invoke('famgateway-payments',{body:{action:'check_signup_email',email:email.trim()}}),
+          'Could not check this email right now. Please try again.'
+        );
+        if (checkError) throw checkError;
+        if (accountCheck?.exists) {
+          setAuthMode('login');
+          setOtpPending(false);
+          setNotice('This email already has an account. No verification email was sent. Switch to Login and enter your password, or use Forgot password if needed.');
+          return;
+        }
         const {data,error} = await withRequestTimeout(supabase.auth.signUp({email:email.trim(),password}), 'Sign-up request timed out on this device. Check your connection, then try Chrome Incognito or switch networks.');
         if (error) throw error;
         if (!data.session) {
@@ -556,6 +571,9 @@ export default function App() {
       if (data?.status!=='success') throw new Error(data?.error || 'Premium access could not be granted.');
       setNotice('Premium access granted to ' + targetUser.email + ' for ' + duration + '.');
       await Promise.all([loadAdminAccounts(),loadDashboard()]);
+      if (data?.ends_at) {
+        setMemberSubscriptions(current => [...current.filter(item => item.user_id !== targetUser.id), {user_id:targetUser.id,status:'active',ends_at:data.ends_at}]);
+      }
     } catch (error) { setNotice(error?.message || 'Could not grant Premium access.'); }
     finally { setGrantingUser(''); }
   }
@@ -598,6 +616,8 @@ export default function App() {
     ['How does account access work?', 'Create an account and sign in to your workspace. Choose Premium to open the FamGateway checkout page.'],
     ['How do I report a suspicious client?', 'Open the report option on a listing, write a clear explanation, and attach at least two supporting images.']
   ];
+
+  if (isConfigured && !authReady) return <div className="auth-restore-screen"><div className="auth-restore-spinner"/><p>Restoring your session…</p></div>;
 
   return <div className={`app-shell ${!user && page==='home' ? 'home-grid-flow' : ''}`}>
     <div className="starfield" aria-hidden="true"><span/><span/><span/></div>
