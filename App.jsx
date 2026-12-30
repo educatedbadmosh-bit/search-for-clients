@@ -492,6 +492,19 @@ export default function App() {
     if (!data?.order_id || !data?.qr_url || !data?.checkout_url) throw new Error(data?.error || 'FamGateway did not return a valid QR checkout.');
     return data;
   }
+  async function deleteTestMember(member) {
+    if (!isAdmin || !member?.user_id) return;
+    const confirmed = window.confirm('Permanently delete the test account ' + (member.email || member.user_id) + '? This removes its profile, membership, notifications, payment records and account login. This cannot be undone.');
+    if (!confirmed) return;
+    setNotice('Deleting ' + (member.email || 'member account') + '…');
+    try {
+      const {data,error}=await supabase.functions.invoke('famgateway-payments',{body:{action:'admin_delete_member',user_id:member.user_id}});
+      if (error) throw error;
+      if (data?.status!=='deleted') throw new Error(data?.error || 'The account was not deleted.');
+      setNotice('Deleted test account ' + (member.email || member.user_id) + '.');
+      await loadDashboard();
+    } catch (error) { setNotice(error?.message || 'Could not delete this member account.'); }
+  }
   async function adminVerifyGatewayOrder(orderId) {
     if (!isAdmin || !orderId) return;
     setNotice('Checking payment directly with FamGateway…');
@@ -583,7 +596,7 @@ export default function App() {
         <div className="members-heading"><div><div className="eyebrow"><span className="eyebrow-dot"></span> ADMINISTRATION</div><h1 className="page-title">Member Directory<span>.</span></h1><p className="page-subtitle">A visual overview of every registered member and their editor profile.</p></div><div className="members-total"><Users size={20}/><b>{members.length}</b><span>MEMBERS</span></div></div>
         <div className="members-toolbar"><div><b>Registered accounts</b><small>Member information is private to the administrator. Passwords are never displayed.</small></div><button className="btn btn-secondary" onClick={loadDashboard}><Search size={14}/> Refresh directory</button></div>
         <div className="members-list">{members.length===0?<div className="empty-state compact"><Users/><h3>No members yet</h3><p>New accounts will appear here.</p></div>:members.map(member=>{const memberSub=memberSubscriptions.find(item=>item.user_id===member.user_id);const isPaidMember=memberSub?.status==='active'&&(!memberSub.ends_at||new Date(memberSub.ends_at)>new Date());const memberRole=(member.email||'').toLowerCase()===ADMIN_EMAIL?'ADMIN':isPaidMember?'PAID':'FREE';return <article className={`member-card member-card-${memberRole.toLowerCase()}`} key={member.user_id}>
-          <div className="member-card-head"><div className="member-avatar">{(member.email||'?')[0].toUpperCase()}</div><div className="member-identity"><div className="member-name-line"><b>{member.email||'Email unavailable'}</b><span className={`member-role-tag member-role-${memberRole.toLowerCase()}`}>{memberRole}</span></div><div className="member-meta"><span><Clock3 size={12}/> Joined {new Date(member.created_at).toLocaleDateString('en-IN')}</span><span><Clock3 size={12}/> Last login {member.last_seen_at?new Date(member.last_seen_at).toLocaleString('en-IN'):'Not yet'}</span><span className={member.onboarding_completed?'profile-complete':'profile-pending'}>{member.onboarding_completed?'PROFILE COMPLETE':'PROFILE PENDING'}</span></div></div></div>
+          <div className="member-card-head"><div className="member-avatar">{(member.email||'?')[0].toUpperCase()}</div><div className="member-identity"><div className="member-name-line"><b>{member.email||'Email unavailable'}</b><span className={`member-role-tag member-role-${memberRole.toLowerCase()}`}>{memberRole}</span></div><div className="member-meta"><span><Clock3 size={12}/> Joined {new Date(member.created_at).toLocaleDateString('en-IN')}</span><span><Clock3 size={12}/> Last login {member.last_seen_at?new Date(member.last_seen_at).toLocaleString('en-IN'):'Not yet'}</span><span className={member.onboarding_completed?'profile-complete':'profile-pending'}>{member.onboarding_completed?'PROFILE COMPLETE':'PROFILE PENDING'}</span></div><button type="button" className="btn btn-secondary member-delete-button" onClick={()=>deleteTestMember(member)} disabled={(member.email||'').toLowerCase()===ADMIN_EMAIL}>Delete test account</button></div></div>
           <div className="member-profile-grid">
             <div className="member-info-tile"><span className="member-info-icon"><Sparkles size={15}/></span><div><small>EDITING SPECIALTIES</small><p>{member.editing_types?.length?member.editing_types.join(' · '):'Not submitted'}</p></div></div>
             <div className="member-info-tile"><span className="member-info-icon"><Clock3 size={15}/></span><div><small>EXPERIENCE</small><p>{member.experience||'Not submitted'}</p></div></div>
