@@ -152,8 +152,8 @@ export default function App() {
     if (!user || isAdmin) return;
     const channel = supabase.channel('member-subscription-' + user.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'subscriptions',filter:'user_id=eq.'+user.id},async () => {
-        const {data,error}=await supabase.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle();
-        if (!error) setSubscription(data || null);
+        const {data,error}=await supabase.functions.invoke('famgateway-payments',{body:{action:'get_my_membership'}});
+        if (!error) setSubscription(data?.subscription || null);
       }).subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user?.id,isAdmin]);
@@ -183,7 +183,7 @@ export default function App() {
   async function loadDashboard() {
     try {
       const [{data:sub},{data:leadData},{data:reportData},{data:paymentData},{data:profile},{data:memberData},{data:accessMarker}] = await Promise.all([
-        supabase.from('subscriptions').select('*').eq('user_id',user.id).maybeSingle(),
+        supabase.functions.invoke('famgateway-payments',{body:{action:'get_my_membership'}}).then(({data,error})=>{if(error) throw error; return {data:data?.subscription || null};}),
         supabase.from('client_leads').select('*').order('created_at',{ascending:false}),
         isAdmin ? supabase.from('scam_reports').select('*, client_leads(client_name, audience)').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
         isAdmin ? supabase.from('payment_requests').select('*').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
