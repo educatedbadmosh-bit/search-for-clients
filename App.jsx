@@ -97,6 +97,7 @@ export default function App() {
   const [signingOut,setSigningOut] = useState(false);
   const [members,setMembers] = useState([]);
   const [memberSubscriptions,setMemberSubscriptions] = useState([]);
+  const [gatewayOrders,setGatewayOrders] = useState([]);
   const [memberProfile,setMemberProfile] = useState(null);
   const [memberLogoutBusy,setMemberLogoutBusy] = useState('');
   const [onboardingForm,setOnboardingForm] = useState({editing_types:[],experience:'',software:[],short_review:''});
@@ -184,6 +185,9 @@ export default function App() {
         setMembers(memberData || []);
         const {data:allSubscriptions}=await supabase.from('subscriptions').select('user_id,status,ends_at');
         setMemberSubscriptions(allSubscriptions || []);
+        const {data:gatewayData,error:gatewayError}=await supabase.functions.invoke('famgateway-payments',{body:{action:'admin_list'}});
+        if (gatewayError) throw gatewayError;
+        setGatewayOrders(gatewayData?.orders || []);
       }
       else if (!profile?.onboarding_completed && !['reset-password','terms','dashboard'].includes(page)) setPage('onboarding');
       else if (profile?.onboarding_completed && !['reset-password','terms','subscription','dashboard'].includes(page)) setPage('dashboard');
@@ -482,6 +486,19 @@ export default function App() {
     if (!data?.order_id || !data?.qr_url || !data?.checkout_url) throw new Error(data?.error || 'FamGateway did not return a valid QR checkout.');
     return data;
   }
+  async function adminVerifyGatewayOrder(orderId) {
+    if (!isAdmin || !orderId) return;
+    setNotice('Checking payment directly with FamGateway…');
+    try {
+      const {data,error}=await supabase.functions.invoke('famgateway-payments',{body:{action:'verify',order_id:orderId}});
+      if (error) throw error;
+      if (data?.status==='success') setNotice('FamGateway confirmed payment. Premium membership is active.');
+      else if (data?.status==='expired') setNotice('This payment order has expired. The customer must create a new order.');
+      else setNotice('FamGateway still reports this payment as pending. No Premium access has been granted.');
+      await loadDashboard();
+    } catch (error) { setNotice(error?.message || 'Could not verify this payment with FamGateway.'); }
+  }
+
   async function verifyFamGatewayOrder(orderId) {
     if (!user || !orderId) return null;
     const {data,error} = await supabase.functions.invoke('famgateway-payments',{body:{action:'verify',order_id:orderId}});
@@ -571,7 +588,7 @@ export default function App() {
         </article>})}</div>
       </section>}{page==='dashboard'&&<><div className="dash-welcome"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Clients for Today<span>.</span></h1><p>Keep track of opportunities and your membership.</p></div><div className="dash-head-actions">{!paid&&<button className="btn btn-primary buy-subscription" onClick={()=>setPage('subscription')}>Upgrade to Premium · ₹49 <ArrowUpRight size={16}/></button>}<div className="version-card"><span className="version-icon"><Sparkles size={18}/></span><div><small>CURRENT ACCESS</small><b>{adminWorkspace?'Admin':paid?'Premium Access':'Free Version'}</b></div></div></div></div><LeadList leads={visibleLeads} onReport={setReportLead} onDelete={isAdmin?deleteLead:null} paid={paid}/></>}
       {page==='subscription'&&<PremiumCheckoutPage onBack={()=>setPage('dashboard')} isLoggedIn={!!user} onLogin={()=>{setAuthMode('login');setPage('auth')}} createOrder={createFamGatewayOrder} verifyOrder={verifyFamGatewayOrder} />}
-      {page==='admin'&&adminWorkspace&&<><div className="eyebrow">CONTROL CENTRE</div><h1 className="page-title">Admin panel<span>.</span></h1><p className="page-subtitle">Publish opportunities, review reports and verify subscriptions.</p><div className="admin-stats"><div><small>TOTAL LISTINGS</small><b>{leads.length}</b></div><div><small>PENDING REPORTS</small><b>{reports.filter(r=>r.status==='pending').length}</b></div><div><small>PENDING PAYMENTS</small><b>{payments.filter(p=>p.status==='pending').length}</b></div></div><div className="admin-quickbar"><span><ShieldCheck size={16}/> Signed in as administrator</span><button onClick={loadDashboard}>Refresh dashboard <ArrowUpRight size={14}/></button></div><div className="admin-grid"><section className="panel"><div className="panel-heading"><h2><Plus size={18}/> Publish a client</h2><span className="tiny-label">NEW LISTING</span></div><form className="form-stack listing-form" onSubmit={addLead}>
+      {page==='admin'&&adminWorkspace&&<><div className="eyebrow">CONTROL CENTRE</div><h1 className="page-title">Admin panel<span>.</span></h1><p className="page-subtitle">Publish opportunities, review reports and verify subscriptions.</p><div className="admin-stats"><div><small>TOTAL LISTINGS</small><b>{leads.length}</b></div><div><small>PENDING REPORTS</small><b>{reports.filter(r=>r.status==='pending').length}</b></div><div><small>PENDING PAYMENTS</small><b>{payments.filter(p=>p.status==='pending').length}</b></div></div><div className="admin-quickbar"><span><ShieldCheck size={16}/> Signed in as administrator</span><button onClick={loadDashboard}>Refresh dashboard <ArrowUpRight size={14}/></button></div><section className="panel full-panel gateway-admin-panel"><div className="panel-heading"><h2><CreditCard size={18}/> FamGateway transactions</h2><span className="count-pill">{gatewayOrders.filter(order=>order.status==='pending').length} pending</span></div><p className="muted">Live server-side payment records. Use Verify with gateway to check the transaction; never approve a payment based only on a screenshot.</p>{gatewayOrders.length===0?<p className="muted">No FamGateway orders have been created yet.</p>:gatewayOrders.map(order=><div className="review-row" key={order.order_id}><div><b>{order.user_email || 'Member account'} · {money(order.payable_amount || order.amount)}</b><small>Order: {order.order_id}</small><small>Created: {new Date(order.created_at).toLocaleString('en-IN')} · {order.transaction_id ? `Transaction: ${order.transaction_id}` : 'Transaction not confirmed yet'}</small><small>Payment: <strong>{String(order.status).toUpperCase()}</strong> · Membership: <strong>{order.subscription_active ? `PREMIUM ACTIVE${order.subscription_ends_at ? ` until ${new Date(order.subscription_ends_at).toLocaleDateString('en-IN')}` : ''}` : 'NOT ACTIVE'}</strong></small></div><div className="review-actions">{order.status==='pending'&&<button type="button" title="Verify this order with FamGateway" onClick={()=>adminVerifyGatewayOrder(order.order_id)}>Verify</button>}</div></div>)}</section><div className="admin-grid"><section className="panel"><div className="panel-heading"><h2><Plus size={18}/> Publish a client</h2><span className="tiny-label">NEW LISTING</span></div><form className="form-stack listing-form" onSubmit={addLead}>
 <label>Client / brand name<input required value={leadForm.client_name} onChange={e=>setLeadForm({...leadForm,client_name:e.target.value})} placeholder="e.g. Creator or business name"/></label>
 <label>Source platform<select value={leadForm.source_platform} onChange={e=>setLeadForm({...leadForm,source_platform:e.target.value,source_username:''})}><option value="YouTube">YouTube</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="Email">Email</option><option value="Discord">Discord</option><option value="Other">Other</option></select></label>
 <label>{leadForm.source_platform==='Discord'?'Discord ID':leadForm.source_platform==='Email'?'Email address':'Source username / contact'}<input required value={leadForm.source_username} onChange={e=>setLeadForm({...leadForm,source_username:e.target.value})} placeholder={leadForm.source_platform==='Discord'?'Enter the Discord ID':leadForm.source_platform==='Email'?'name@example.com':'@username or contact detail'}/></label>
