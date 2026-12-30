@@ -230,6 +230,7 @@ export default function App() {
         if (!data.session) {
           setOtpPending(true);
           setEmailOtp('');
+          setPage('verify-email');
           setNotice('We sent a 6-digit verification code to your email. Enter it below to activate your account. Check your spam folder if it does not appear.');
           return;
         }
